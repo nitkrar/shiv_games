@@ -1,0 +1,51 @@
+# Little Playroom
+
+Little Playroom is a browser-based game suite for ages 2–3. It runs on Node.js 20 or newer and has no package dependencies.
+
+```sh
+npm run dev
+```
+
+Open http://127.0.0.1:5173. Restart the command to rebuild after editing the source. To play from another device on your network, run `HOST=0.0.0.0 npm run dev` and open the computer’s LAN address on port 5173.
+
+The home page shows all five games together. Tap **Controls** to open settings. Keyboard and switch users can focus game tiles with Tab or the arrow keys and activate them with Space or Enter.
+
+Tap **Back** to return to the hub from any game. Tap **Restart** to start the game over with the same settings.
+
+Big Shape Nest deals three different shapes from a set of nine each time the game starts or restarts. Drag the large pieces to their nests, or tap a piece and then its matching nest.
+
+Peek-a-Boo Barn cycles through 12 animals in either the illustration or photo preset. The caption and spoken greeting appear 1½ seconds after the doors finish opening.
+
+Sound Garden deals three instruments from a set of seven each time it starts or restarts. The instrument pictures match the sampled sounds. Choose a single instrument in **Game settings** to show one large play button.
+
+In Snack Time Helper, tap a large snack card and then a friend. The tray can show up to six foods and wraps to two rows on narrow screens with room for both rows.
+
+Controls include launch mode, palette, motion, volume, accessibility settings for each game, and play summaries. The summary uses the last 100 completed local sessions. Clearing the summary removes the saved play history from this browser. Haptics depend on browser and device support.
+
+Under **Controls → Play settings**, choose **Upbeat** or **Gentle** sound effects. **Playful** uses built-in synthetic speech for game names, barn greetings, and instrument labels. Choose **Device voice** to use your browser’s speech or **Off** to hear only sound effects. Volume and mute apply to both speech and sound effects.
+
+## Build and verify
+
+```sh
+npm test
+npm run build
+npm run preview
+```
+
+Serve `dist/` from any static host. The app, artwork, photos, and fonts are served locally with the build.
+
+```sh
+ENABLED_GAMES=rain-and-puddles,sound-garden npm run build
+```
+
+Partial builds package the selected game modules and leave their tiles in the same slots. See the [original brief](app/docs/spec.md) and [game module checklist](app/docs/game-module-checklist.md).
+
+## Assets
+
+See the [barn photo credits](app/games/peek-a-boo-barn/assets/photo-credits.txt) for sources and licenses.
+
+The **Playful** clips were synthesized with Kokoro v1.0. Run `python scripts/generate-voices.py <model> <voices>` with `kokoro-onnx` installed to regenerate them. See the [voice credits](app/packages/core-audio/voices/credits.txt) for sources.
+
+Sound Garden uses instrument clips rendered from GeneralUser GS. Run `python scripts/generate-instrument-sounds.py <soundfont>` with TinySoundFont and NumPy installed to regenerate them. [SoundFont license](app/games/sound-garden/assets/generaluser-gs-license.txt)
+
+Font licenses are included alongside the font assets. [Nunito](public/fonts/nunito-OFL.txt) · [Quicksand](public/fonts/quicksand-OFL.txt)

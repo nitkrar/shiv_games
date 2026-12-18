@@ -1,0 +1,186 @@
+import { icon, logo, scene } from '../../graphics.js'
+import { AudioEngine } from '../core-audio/index.js'
+import { bindActivation, forgivingHitbox, SwitchAdapter } from '../core-input/index.js'
+import { ProfileStore } from '../core-profile/index.js'
+import { TelemetryRecorder } from '../core-telemetry/index.js'
+import { applyTheme, IdleBreathingSurface } from '../core-theme/index.js'
+import { caregiverDialog } from './caregiver.js'
+import { registerGames } from './registry.js'
+
+const prompts = {
+  rain: 'Tap or drag to make ripples.',
+  barn: 'Tap the door to see who’s inside.',
+  shapes: 'Move a shape to its nest.',
+  garden: 'Tap an instrument to play it.',
+  snack: 'Pick a snack to share with a friend.',
+}
+
+export class HubShell {
+  constructor(root, entries) {
+    this.root = root
+    this.entries = registerGames(entries).sort((a, b) => a.manifest.hubSlot.index - b.manifest.hubSlot.index)
+    this.profile = new ProfileStore()
+    this.telemetry = new TelemetryRecorder()
+    this.audio = new AudioEngine(() => this.profile.value)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.telemetry.pause()
+      else if (this.current && !this.dialog && this.stage?.dataset.idle !== 'true') this.telemetry.resume()
+    })
+    window.addEventListener('pagehide', () => this.telemetry.finish())
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && this.current) this.telemetry.start(this.current.manifest.id, this.preset())
+    })
+    this.render()
+  }
+
+  preset() {
+    const profile = this.profile.value
+    const fallback = this.current?.manifest.defaultSensoryPreset
+    return { ...profile, art: this.current?.manifest.art, palette: profile.palette === 'game_default' ? fallback?.palette ?? 'daylight' : profile.palette }
+  }
+
+  launch(entry) {
+    this.current = entry
+    const { tts_on_select: speak } = this.profile.value
+    this.audio.prepare()
+    if (speak) this.audio.speakOnce(entry.manifest.title)
+    this.render({ focus: true })
+  }
+
+  exit() {
+    const returning = this.current.manifest.id
+    this.audio.stop()
+    this.telemetry.finish()
+    this.current.game.unmount()
+    this.current = undefined
+    this.render()
+    const tile = this.root.querySelector(`[data-game="${returning}"]`)
+    const focusTarget = tile ?? this.root.querySelector('.controls-button')
+    focusTarget.focus()
+  }
+
+  restart() {
+    this.audio.stop()
+    this.current.game.unmount()
+    this.render({ resumeSession: true })
+    this.root.querySelector('[data-action="restart"]').focus({ preventScroll: true })
+  }
+
+  render({ focus = false, resumeSession = false } = {}) {
+    this.view?.abort()
+    this.view = new AbortController()
+    const { signal } = this.view
+    const profile = this.profile.value
+    const game = this.current?.manifest
+    const theme = this.preset()
+    applyTheme(this.root, theme)
+    this.root.classList.toggle('in-game', Boolean(game))
+    this.root.innerHTML = `<header class="site-header"><div class="header-inner">
+      <div class="brand">${logo()}<span>Little Playroom</span></div>
+      <button class="controls-button" data-switch type="button">${icon('settings')} Controls</button></div></header>
+      ${game ? this.gameMarkup(game) : this.hubMarkup()}
+      <footer class="site-footer"><div class="footer-inner"><span>${icon('heart')} Ages 2–3</span>
+        <span>${icon('shield')} Play data stays on this device</span></div></footer>`
+    this.root.querySelector('.controls-button').addEventListener('click', () => this.openSettings(), { signal })
+    new SwitchAdapter(this.root, signal)
+    if (game) {
+      this.root.querySelector('[data-action="back"]').addEventListener('click', () => this.exit(), { signal })
+      this.root.querySelector('[data-action="restart"]').addEventListener('click', () => this.restart(), { signal })
+      this.mountGame(theme, signal, { focus, resumeSession })
+    } else {
+      for (const tile of this.root.querySelectorAll('.game-card')) {
+        const entry = this.entries.find(({ manifest }) => manifest.id === tile.dataset.game)
+        bindActivation(forgivingHitbox(tile), () => this.launch(entry), {
+          dwell: profile.launch_mode === 'dwell_300ms' ? 300 : 0,
+          signal,
+        })
+      }
+    }
+  }
+
+  hubMarkup() {
+    const cards = this.entries.map(({ manifest }) => {
+      const { id, title, description, art, hubSlot } = manifest
+      return `<button class="game-card ${art}" data-game="${id}" data-switch data-slot="${hubSlot.index}" aria-label="${title}">
+        <span class="card-art">${scene(art)}</span>
+        <span class="card-caption"><span class="card-copy"><span class="card-title">${title}</span><span class="card-description">${description}</span></span>
+        <span class="play-icon">${icon('play')}</span></span>
+      </button>`
+    }).join('')
+    const prompt = this.profile.value.launch_mode === 'dwell_300ms' ? 'Press and hold a game to begin.' : 'Choose a game to begin.'
+    return `<main class="hub">
+      <div class="hub-intro"><h1><span class="heading-mark mark-left" aria-hidden="true">✦</span>What shall we play?<span class="heading-mark mark-right" aria-hidden="true">✧</span></h1><p>${prompt}</p></div>
+      <div class="game-grid" aria-label="Games">${cards}</div>
+    </main>`
+  }
+
+  gameMarkup({ title, art }) {
+    return `<main class="activity ${art}"><div class="activity-top">
+      <div class="activity-intro"><h1 tabindex="-1">${title}</h1><p>${prompts[art]}</p></div>
+      <button class="activity-action" data-action="back" data-switch type="button">${icon('back')} Back</button>
+      <button class="activity-action" data-action="restart" data-switch type="button">${icon('restart')} Restart</button>
+    </div><div class="game-stage"></div></main>`
+  }
+
+  mountGame(preset, signal, { focus, resumeSession }) {
+    const { manifest, game } = this.current
+    const wasIdle = this.stage?.dataset.idle === 'true'
+    this.stage = this.root.querySelector('.game-stage')
+    this.stage.dataset.art = manifest.art
+    if (resumeSession) {
+      if (!document.hidden && wasIdle) this.telemetry.resume()
+    } else {
+      this.telemetry.start(manifest.id, preset)
+    }
+    const idle = new IdleBreathingSurface(this.stage, (level) => {
+      game.onIdle(level)
+      if (level) this.telemetry.pause()
+      else if (!document.hidden && !this.dialog) this.telemetry.resume()
+    }, signal)
+    game.mount(this.stage, { audio: this.audio, input: (event) => {
+      idle.activity()
+      this.telemetry.record(event, this.stage.getBoundingClientRect())
+    } })
+    game.setSensoryPreset(preset)
+    if (focus) {
+      const heading = this.root.querySelector('h1')
+      heading.focus({ preventScroll: true })
+    }
+  }
+
+  openSettings() {
+    if (this.dialog) return
+    const controls = this.root.querySelector('.controls-button')
+    this.telemetry.pause()
+    const dialog = caregiverDialog({
+      entries: this.entries,
+      profile: this.profile,
+      telemetry: this.telemetry,
+      update: (change) => {
+        const next = this.profile.update(change)
+        const preset = this.preset()
+        if (preset.muted || !preset.volume || 'soundStyle' in change || 'voiceStyle' in change) this.audio.stop()
+        applyTheme(this.root, preset)
+        this.current?.game.setSensoryPreset(preset)
+        this.telemetry.update(preset)
+        return next
+      },
+      exit: this.current ? () => this.exit() : undefined,
+    })
+    this.root.append(dialog)
+    this.dialog = dialog
+    dialog.addEventListener('close', () => {
+      this.dialog = undefined
+      dialog.remove()
+      if (dialog.returnValue === 'exit') return
+      if (this.current) {
+        if (!document.hidden && this.stage.dataset.idle !== 'true') this.telemetry.resume()
+        controls.focus()
+      } else {
+        this.render()
+        this.root.querySelector('.controls-button').focus()
+      }
+    }, { once: true })
+    dialog.showModal()
+  }
+}

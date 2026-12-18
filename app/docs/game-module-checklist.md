@@ -1,0 +1,8 @@
+# Game module checklist
+
+- Give the game a folder and a matching ID in `manifest.json`. Include a title, short description, artwork key, supported inputs, default sensory preset, and hub slot index.
+- Reserve a new slot. Keep empty slots after disabling or retiring a game. Reusing a retired slot requires an explicit caregiver migration notice.
+- Export a `game` with `mount(container, ctx)`, `setSensoryPreset(preset)`, `onIdle(level)`, and `unmount()`. Use `defineActivity` to remove listeners and pending effects on exit.
+- Use the shared input and audio modules. Send accepted interactions to `ctx.input` for the local play summary. Keep interactions forgiving with large, padded targets and an accessible keyboard path.
+- Check reduced motion, mute, idle and resume, Back and Restart, and portrait and landscape layouts. Keep the game open-ended and recoverable after a missed touch.
+- Run `npm test` and `npm run build`. Run a partial build with `ENABLED_GAMES` and verify the game still occupies its original slot.

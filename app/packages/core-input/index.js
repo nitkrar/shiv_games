@@ -1,0 +1,114 @@
+function acceptsPointer(event) {
+  if (event.button > 0 || event.pointerType !== 'touch') return event.button <= 0
+  if (Math.max(event.width, event.height) > 44) return false
+  const edge = 10
+  return event.clientX > edge && event.clientX < innerWidth - edge &&
+    event.clientY > edge && event.clientY < innerHeight - edge
+}
+
+export function forgivingHitbox(element) {
+  element.classList.add('forgiving-hitbox')
+  return element
+}
+
+export class InputSurface {
+  constructor(element, handlers, signal) {
+    const points = new Set()
+    const finish = (event, callback) => {
+      if (points.delete(event.pointerId)) callback?.(event)
+    }
+    element.addEventListener('pointerdown', (event) => {
+      if (!acceptsPointer(event)) return
+      if (handlers.start?.(event) === false) return
+      points.add(event.pointerId)
+      if (handlers.capture) element.setPointerCapture(event.pointerId)
+    }, { signal })
+    element.addEventListener('pointermove', (event) => {
+      if (points.has(event.pointerId)) handlers.move?.(event)
+    }, { signal })
+    element.addEventListener('pointerup', (event) => finish(event, handlers.end), { signal })
+    element.addEventListener('pointercancel', (event) => finish(event, handlers.cancel), { signal })
+    element.addEventListener('lostpointercapture', (event) => finish(event, handlers.cancel), { signal })
+  }
+}
+
+export function bindActivation(button, activate, { dwell = 0, tapDuringDwell = false, travel = 18, signal } = {}) {
+  let timer
+  let start
+  const clear = () => {
+    clearTimeout(timer)
+    start = undefined
+    button.classList.remove('is-pressing')
+  }
+  const begin = (event) => {
+    if (start) return false
+    start = [event.clientX, event.clientY]
+    button.classList.add('is-pressing')
+    if (dwell) timer = setTimeout(() => {
+      clear()
+      activate(event)
+    }, dwell)
+  }
+  new InputSurface(button, {
+    start: begin,
+    move(event) {
+      if (start && Math.hypot(event.clientX - start[0], event.clientY - start[1]) > travel) clear()
+    },
+    end(event) {
+      const tap = start && (!dwell || tapDuringDwell)
+      clear()
+      if (tap) activate(event)
+    },
+    cancel: clear,
+  }, signal)
+  button.addEventListener('pointerleave', clear, { signal })
+  button.addEventListener('click', (event) => {
+    if (event.detail === 0) activate()
+  }, { signal })
+  signal?.addEventListener('abort', clear, { once: true })
+}
+
+function nextGameTile(focused, targets, direction) {
+  const horizontal = Math.abs(direction) === 1
+  const center = (element) => {
+    const { x, y, width, height } = element.getBoundingClientRect()
+    return [x + width / 2, y + height / 2]
+  }
+  const [x, y] = center(focused)
+  let nearest
+  let best = Infinity
+  for (const target of targets) {
+    if (!target.matches('[data-slot]')) continue
+    const [targetX, targetY] = center(target)
+    const forward = (horizontal ? targetX - x : targetY - y) * Math.sign(direction)
+    const side = Math.abs(horizontal ? targetY - y : targetX - x)
+    if (forward <= 1 || forward < side / 2) continue
+    const distance = Math.hypot(forward, side * 2)
+    if (distance < best) {
+      best = distance
+      nearest = target
+    }
+  }
+  return nearest
+}
+
+export class SwitchAdapter {
+  constructor(root, signal) {
+    root.addEventListener('keydown', (event) => {
+      if (event.defaultPrevented || event.target.closest('dialog')) return
+      const direction = { ArrowRight: 1, ArrowDown: 2, ArrowLeft: -1, ArrowUp: -2 }[event.key]
+      if (!direction) return
+      const focused = document.activeElement
+      if (focused?.matches('input, select, textarea')) return
+      const targets = [...root.querySelectorAll('[data-switch]')].filter((target) => !target.disabled && target.getClientRects().length)
+      const index = targets.indexOf(focused)
+      if (!targets.length) return
+      event.preventDefault()
+      if (focused?.matches('[data-slot]')) {
+        nextGameTile(focused, targets, direction)?.focus()
+        return
+      }
+      targets[index < 0 ? 0 : (index + direction % targets.length + targets.length) % targets.length].focus()
+    }, { signal })
+  }
+}

@@ -1,0 +1,9 @@
+Little Playroom Playful voice
+
+The clips are synthesized speech made with the af_bella voice in Hexgrad's
+Apache-2.0–licensed Kokoro v1.0 model. The clips are pitched up and peak-normalized.
+https://huggingface.co/hexgrad/Kokoro-82M
+https://huggingface.co/hexgrad/Kokoro-82M#creative-commons-attribution
+
+The generation script uses the Kokoro ONNX conversion and voice bundle.
+https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0

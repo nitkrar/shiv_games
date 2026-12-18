@@ -1,0 +1,13 @@
+{
+  "id": "snack-time-helper",
+  "title": "Snack Time Helper",
+  "art": "snack",
+  "description": "Share a little snack",
+  "hubSlot": {
+    "index": 4
+  },
+  "supportedInput": [
+    "tap"
+  ],
+  "defaultSensoryPreset": {}
+}

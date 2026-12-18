@@ -1,0 +1,19 @@
+{
+  "id": "rain-and-puddles",
+  "title": "Rain & Puddles",
+  "art": "rain",
+  "description": "Make little splashes",
+  "hubSlot": {
+    "index": 0
+  },
+  "supportedInput": [
+    "tap",
+    "drag",
+    "multi_touch"
+  ],
+  "defaultSensoryPreset": {
+    "palette": "twilight",
+    "audioMode": "chimes_or_haptics",
+    "animationScale": 1
+  }
+}

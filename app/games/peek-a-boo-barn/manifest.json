@@ -1,0 +1,14 @@
+{
+  "id": "peek-a-boo-barn",
+  "title": "Peek-a-Boo Barn",
+  "art": "barn",
+  "description": "Say hello to the animals",
+  "hubSlot": {
+    "index": 1
+  },
+  "supportedInput": [
+    "tap",
+    "dwell"
+  ],
+  "defaultSensoryPreset": {}
+}

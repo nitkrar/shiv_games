@@ -1,0 +1,14 @@
+{
+  "id": "sound-garden",
+  "title": "Sound Garden",
+  "art": "garden",
+  "description": "Play soft sounds",
+  "hubSlot": {
+    "index": 3
+  },
+  "supportedInput": [
+    "tap",
+    "multi_touch"
+  ],
+  "defaultSensoryPreset": {}
+}

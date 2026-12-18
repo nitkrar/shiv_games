@@ -1,0 +1,14 @@
+{
+  "id": "big-shape-nest",
+  "title": "Big Shape Nest",
+  "art": "shapes",
+  "description": "Find where shapes fit",
+  "hubSlot": {
+    "index": 2
+  },
+  "supportedInput": [
+    "tap",
+    "drag"
+  ],
+  "defaultSensoryPreset": {}
+}
