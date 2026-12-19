@@ -1,5 +1,5 @@
 import { catalog, shapeSvg } from '../../packages/core-assets/index.js'
-import { bindActivation, forgivingHitbox, InputSurface } from '../../packages/core-input/index.js'
+import { bindActivation, forgivingHitbox, InputSurface, tapSlop } from '../../packages/core-input/index.js'
 import { defineActivity } from '../../packages/core-shell/activity.js'
 import { createRoundDealer } from '../../packages/core-shell/round.js'
 export { card } from './art.js'
@@ -101,7 +101,7 @@ export const game = defineActivity((stage, ctx) => {
       move(event) {
         const dx = event.clientX - drag.x
         const dy = event.clientY - drag.y
-        if (!drag.moved && Math.hypot(dx, dy) < (event.pointerType === 'touch' ? 18 : 7)) return
+        if (!drag.moved && Math.hypot(dx, dy) < tapSlop(event.pointerType === 'touch' ? 18 : 7)) return
         drag.moved = true
         drag.offset = [dx, dy]
         piece.classList.add('is-dragging')

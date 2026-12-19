@@ -1,6 +1,11 @@
 const options = { largeTouches: false, relaxed: false, repeatGuard: 0, scanning: 'off' }
 const scanSpeeds = { off: 0, slow: 2500, steady: 1500 }
 
+// Kept per element so the guard survives a game rebinding the same button.
+const lastActivation = new WeakMap()
+
+export const tapSlop = (base) => options.relaxed ? Math.max(base, 56) : base
+
 export function configureInput(profile) {
   options.largeTouches = profile.largeTouches
   options.relaxed = profile.touchTolerance === 'relaxed'
@@ -85,11 +90,10 @@ export class InputSurface {
 export function bindActivation(button, onActivate, { dwell = 0, tapDuringDwell = false, travel = 18, signal } = {}) {
   let timer
   let start
-  let last = -Infinity
   const activate = (event) => {
     const now = performance.now()
-    if (now - last < options.repeatGuard) return
-    last = now
+    if (now - (lastActivation.get(button) ?? -Infinity) < options.repeatGuard) return
+    lastActivation.set(button, now)
     onActivate(event)
   }
   const clear = () => {
@@ -116,8 +120,7 @@ export function bindActivation(button, onActivate, { dwell = 0, tapDuringDwell =
   new InputSurface(button, {
     start: begin,
     move(event) {
-      const limit = options.relaxed ? Math.max(travel, 56) : travel
-      if (start && Math.hypot(event.clientX - start[0], event.clientY - start[1]) > limit) clear()
+      if (start && Math.hypot(event.clientX - start[0], event.clientY - start[1]) > tapSlop(travel)) clear()
     },
     end(event) {
       const tap = start && (!dwell || tapDuringDwell)

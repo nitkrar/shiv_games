@@ -106,6 +106,7 @@ svg { display: block; }
   padding: clamp(12px, 4.65vh, 49px) 0 clamp(12px, 4vh, 38px);
 }
 
+.hub { touch-action: none; }
 .hub-intro, .activity-intro { text-align: center; margin-bottom: clamp(12px, 3.55vh, 34px); flex: none; }
 h1, h2 { font-family: Quicksand, sans-serif; font-weight: 700; }
 h1 { width: fit-content; position: relative; margin: 0 auto; font-size: clamp(34px, 5.2vw, 61px); letter-spacing: -.065em; line-height: 1.05; }

@@ -28,6 +28,7 @@ export const game = defineActivity((stage, ctx) => {
   let found = false
   let events
   let introduced = false
+  let pending
   ctx.signal.addEventListener('abort', () => events?.abort(), { once: true })
 
   const say = () => ctx.audio.speakOnce(round.prompt)
@@ -55,7 +56,7 @@ export const game = defineActivity((stage, ctx) => {
       board.classList.add('is-done')
       ctx.audio.tone(523.25)
       ctx.audio.speakOnce(catalog.phrases.found)
-      ctx.later(next, 2400)
+      pending = ctx.later(next, 2400)
       return
     }
     misses++
@@ -64,6 +65,7 @@ export const game = defineActivity((stage, ctx) => {
   }
 
   function next() {
+    clearTimeout(pending)
     round = makeRound({ category: preset.findCategory, count: Number(preset.findChoices), previous: round?.target.id })
     misses = 0
     found = false
@@ -72,7 +74,7 @@ export const game = defineActivity((stage, ctx) => {
     else {
       introduced = true
       // Let the game title finish before the first prompt.
-      ctx.later(say, 1400)
+      pending = ctx.later(say, 1400)
     }
   }
 
