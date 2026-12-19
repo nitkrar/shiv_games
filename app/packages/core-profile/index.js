@@ -7,6 +7,11 @@ export const foods = catalog.foods.map(({ label }) => label)
 
 const defaults = {
   launch_mode: 'instant_tap',
+  largeTouches: false,
+  touchTolerance: 'standard',
+  repeatGuard: 0,
+  scanning: 'off',
+  keepItems: false,
   hub_music_enabled: false,
   tts_on_select: true,
   muted: false,
@@ -33,7 +38,10 @@ const defaults = {
 }
 
 const choices = {
-  launch_mode: ['instant_tap', 'dwell_300ms'],
+  launch_mode: ['instant_tap', 'dwell_300ms', 'dwell_600ms', 'dwell_1000ms'],
+  touchTolerance: ['standard', 'relaxed'],
+  repeatGuard: [0, 500, 1000, 2000],
+  scanning: ['off', 'slow', 'steady'],
   soundStyle: ['upbeat', 'gentle'],
   voiceStyle: ['playful', 'device', 'off'],
   palette: ['game_default', 'daylight', 'twilight'],

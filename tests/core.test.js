@@ -106,3 +106,25 @@ test('find-it rounds show one named target among distinct choices', async () => 
     }
   }
 })
+
+test('profile keeps an earlier barn picture choice and rejects unsupported touch settings', (t) => {
+  mockLocalStorage(t)
+  localStorage.setItem('little-playroom.profile.v1', JSON.stringify({ barnArt: 'photos', repeatGuard: 750, launch_mode: 'dwell_1000ms', scanning: 'fast' }))
+  const value = new ProfileStore().value
+  assert.equal(value.animalArt, 'photos')
+  assert.equal(value.repeatGuard, 0)
+  assert.equal(value.launch_mode, 'dwell_1000ms')
+  assert.equal(value.scanning, 'off')
+})
+
+test('round dealer repeats the last set only when asked', async () => {
+  const { createRoundDealer } = await import('../app/packages/core-shell/round.js')
+  const deal = createRoundDealer(['a', 'b', 'c', 'd', 'e'])
+  const first = deal()
+  assert.deepEqual(deal(true), first)
+  for (let i = 0; i < 20; i++) {
+    const previous = deal(true)
+    const next = deal()
+    assert.ok(next.some((item) => !previous.includes(item)))
+  }
+})

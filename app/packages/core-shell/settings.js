@@ -64,21 +64,29 @@ export function settingsDialog({ entries, profile, telemetry, update, exit }) {
   dialog.innerHTML = `<header class="dialog-header"><div><h2 id="settings-title">Controls</h2>
     <p>Adjust play for your child.</p></div><button class="close-dialog" aria-label="Close controls" autofocus>${icon('close')}</button></header>
     <div class="settings-nav" role="tablist" aria-label="Controls">
-      <button id="tab-play" role="tab" aria-selected="true" aria-controls="panel-play">Play settings</button>
-      <button id="tab-game" role="tab" aria-selected="false" aria-controls="panel-game" tabindex="-1">Game settings</button>
-      <button id="tab-summary" role="tab" aria-selected="false" aria-controls="panel-summary" tabindex="-1">Play summary</button>
+      <button id="tab-play" role="tab" aria-selected="true" aria-controls="panel-play">Play</button>
+      <button id="tab-touch" role="tab" aria-selected="false" aria-controls="panel-touch" tabindex="-1">Touch</button>
+      <button id="tab-game" role="tab" aria-selected="false" aria-controls="panel-game" tabindex="-1">Games</button>
+      <button id="tab-summary" role="tab" aria-selected="false" aria-controls="panel-summary" tabindex="-1">Summary</button>
     </div>
     <section id="panel-play" role="tabpanel" aria-labelledby="tab-play" class="settings-panel">
-      ${select('launch_mode', 'Launch a game', [['instant_tap', 'Instant tap'], ['dwell_300ms', 'Hold for 300 ms']])}
       ${select('palette', 'Color palette', [['game_default', 'Game default'], ['daylight', 'Daylight'], ['twilight', 'Twilight']])}
       ${select('animationScale', 'Motion', [[1, 'Gentle'], [0.5, 'Less motion'], [0, 'Still']])}
       ${toggle('highContrast', 'High-contrast outlines')}
       ${select('animalArt', 'Animal pictures', [['illustrations', 'Drawings'], ['photos', 'Photos']])}
       ${select('soundStyle', 'Sound effects', [['upbeat', 'Upbeat'], ['gentle', 'Gentle']])}
       ${select('voiceStyle', 'Voice-over', [['playful', 'Playful'], ['device', 'Device voice'], ['off', 'Off']])}
+      ${toggle('keepItems', 'Same shapes and instruments on restart')}
       ${toggle('tts_on_select', 'Speak game names')}
       ${toggle('muted', 'Mute sound')}
       <label class="setting"><span>Volume</span><input type="range" min="0" max="1" step="0.05" name="volume"></label>
+    </section>
+    <section id="panel-touch" role="tabpanel" aria-labelledby="tab-touch" class="settings-panel" hidden>
+      ${select('launch_mode', 'Launch a game', [['instant_tap', 'Instant tap'], ['dwell_300ms', 'Hold ⅓ second'], ['dwell_600ms', 'Hold ⅔ second'], ['dwell_1000ms', 'Hold 1 second']])}
+      ${toggle('largeTouches', 'Accept whole-hand presses')}
+      ${select('touchTolerance', 'Finger movement during a tap', [['standard', 'Standard'], ['relaxed', 'Generous']])}
+      ${select('repeatGuard', 'Ignore repeat taps', [[0, 'Off'], [500, 'Within ½ second'], [1000, 'Within 1 second'], [2000, 'Within 2 seconds']])}
+      ${select('scanning', 'Switch scanning', [['off', 'Off'], ['slow', 'Slow'], ['steady', 'Steady']])}
     </section>
     <section id="panel-game" role="tabpanel" aria-labelledby="tab-game" class="settings-panel" hidden>
       ${entries.map(({ manifest }) => `<details${entries.length === 1 ? ' open' : ''}><summary>${manifest.title}</summary>${gameSettings[manifest.id]?.join('') ?? ''}</details>`).join('')}
@@ -102,7 +110,7 @@ export function settingsDialog({ entries, profile, telemetry, update, exit }) {
     if (!target.name) return
     const value = target.name === 'snackFoods' ? [...dialog.querySelectorAll('[name="snackFoods"]:checked')].map((field) => field.value)
       : target.type === 'checkbox' ? target.checked
-      : target.matches('[name="volume"], [name="animationScale"]') ? Number(target.value) : target.value
+      : target.matches('[name="volume"], [name="animationScale"], [name="repeatGuard"]') ? Number(target.value) : target.value
     refreshProfile(update({ [target.name]: value }))
   })
   const summary = dialog.querySelector('#panel-summary')

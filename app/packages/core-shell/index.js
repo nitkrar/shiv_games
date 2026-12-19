@@ -1,17 +1,20 @@
 import { icon, logo, scene } from '../core-assets/index.js'
 import { AudioEngine } from '../core-audio/index.js'
-import { bindActivation, forgivingHitbox, SwitchAdapter } from '../core-input/index.js'
+import { bindActivation, configureInput, forgivingHitbox, ScanCycle, SwitchAdapter } from '../core-input/index.js'
 import { ProfileStore } from '../core-profile/index.js'
 import { TelemetryRecorder } from '../core-telemetry/index.js'
 import { applyTheme, IdleBreathingSurface } from '../core-theme/index.js'
 import { settingsDialog } from './settings.js'
 import { registerGames } from './registry.js'
 
+const launchDwell = { dwell_300ms: 300, dwell_600ms: 600, dwell_1000ms: 1000 }
+
 export class HubShell {
   constructor(root, entries) {
     this.root = root
     this.entries = registerGames(entries).sort((a, b) => a.manifest.hubSlot.index - b.manifest.hubSlot.index)
     this.profile = new ProfileStore()
+    configureInput(this.profile.value)
     this.telemetry = new TelemetryRecorder()
     this.audio = new AudioEngine(() => this.profile.value)
     document.addEventListener('visibilitychange', () => {
@@ -75,6 +78,7 @@ export class HubShell {
         <span>${icon('shield')} Play data stays on this device</span></div></footer>`
     this.root.querySelector('.controls-button').addEventListener('click', () => this.openSettings(), { signal })
     new SwitchAdapter(this.root, signal)
+    this.scan = new ScanCycle(this.root.querySelector(game ? '.game-stage' : '.game-grid'), signal)
     if (game) {
       this.root.querySelector('[data-action="back"]').addEventListener('click', () => this.exit(), { signal })
       this.root.querySelector('[data-action="restart"]').addEventListener('click', () => this.restart(), { signal })
@@ -83,7 +87,7 @@ export class HubShell {
       for (const tile of this.root.querySelectorAll('.game-card')) {
         const entry = this.entries.find(({ manifest }) => manifest.id === tile.dataset.game)
         bindActivation(forgivingHitbox(tile), () => this.launch(entry), {
-          dwell: profile.launch_mode === 'dwell_300ms' ? 300 : 0,
+          dwell: launchDwell[profile.launch_mode] ?? 0,
           signal,
         })
       }
@@ -99,7 +103,7 @@ export class HubShell {
         <span class="play-icon">${icon('play')}</span></span>
       </button>`
     }).join('')
-    const prompt = this.profile.value.launch_mode === 'dwell_300ms' ? 'Press and hold a game to begin.' : 'Choose a game to begin.'
+    const prompt = launchDwell[this.profile.value.launch_mode] ? 'Press and hold a game to begin.' : 'Choose a game to begin.'
     return `<main class="hub">
       <div class="hub-intro"><h1><span class="heading-mark mark-left" aria-hidden="true">✦</span>What shall we play?<span class="heading-mark mark-right" aria-hidden="true">✧</span></h1><p>${prompt}</p></div>
       <div class="game-grid" aria-label="Games">${cards}</div>
@@ -129,7 +133,7 @@ export class HubShell {
       if (level) this.telemetry.pause()
       else if (!document.hidden && !this.dialog) this.telemetry.resume()
     }, signal)
-    game.mount(this.stage, { audio: this.audio, input: (event) => {
+    game.mount(this.stage, { audio: this.audio, preset, input: (event) => {
       idle.activity()
       this.telemetry.record(event, this.stage.getBoundingClientRect())
     } })
@@ -150,6 +154,8 @@ export class HubShell {
       telemetry: this.telemetry,
       update: (change) => {
         const next = this.profile.update(change)
+        configureInput(next)
+        if ('scanning' in change) this.scan?.schedule()
         const preset = this.preset()
         if (preset.muted || !preset.volume || 'soundStyle' in change || 'voiceStyle' in change) this.audio.stop()
         applyTheme(this.root, preset)

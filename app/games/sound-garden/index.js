@@ -12,7 +12,7 @@ const dealInstruments = createRoundDealer(Object.keys(gardenInstruments))
 export const game = defineActivity((stage, ctx) => {
   stage.innerHTML = `<div class="stage-scenery garden-scenery">${scene(card)}</div><div class="garden-instruments"></div>`
   const tray = stage.querySelector('.garden-instruments')
-  const round = dealInstruments()
+  const round = dealInstruments(ctx.preset.keepItems)
   let preset
   let events
   let invite = []

@@ -13,7 +13,7 @@ function overlaps(a, b, reach = 0.25) {
 }
 
 export const game = defineActivity((stage, ctx) => {
-  const shapes = dealShapes()
+  const shapes = dealShapes(ctx.preset.keepItems)
   stage.innerHTML = `<div class="nest-board">
     <div class="shape-targets">${shapes.map((shape) => `<button class="shape-target" aria-label="${shape.label} nest" data-switch>${shapeSvg(shape, { outline: true })}</button>`).join('')}</div>
     <div class="shape-pieces">${shapes.map((shape) => `<button class="shape-piece" aria-label="Pick up ${shape.label.toLowerCase()}" aria-pressed="false" data-switch>${shapeSvg(shape)}</button>`).join('')}</div></div>

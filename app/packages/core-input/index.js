@@ -1,6 +1,16 @@
+const options = { largeTouches: false, relaxed: false, repeatGuard: 0, scanning: 'off' }
+const scanSpeeds = { off: 0, slow: 2500, steady: 1500 }
+
+export function configureInput(profile) {
+  options.largeTouches = profile.largeTouches
+  options.relaxed = profile.touchTolerance === 'relaxed'
+  options.repeatGuard = profile.repeatGuard
+  options.scanning = profile.scanning
+}
+
 function acceptsPointer(event) {
   if (event.button > 0 || event.pointerType !== 'touch') return event.button <= 0
-  if (Math.max(event.width, event.height) > 44) return false
+  if (!options.largeTouches && Math.max(event.width, event.height) > 44) return false
   const edge = 10
   return event.clientX > edge && event.clientX < innerWidth - edge &&
     event.clientY > edge && event.clientY < innerHeight - edge
@@ -72,9 +82,16 @@ export class InputSurface {
   }
 }
 
-export function bindActivation(button, activate, { dwell = 0, tapDuringDwell = false, travel = 18, signal } = {}) {
+export function bindActivation(button, onActivate, { dwell = 0, tapDuringDwell = false, travel = 18, signal } = {}) {
   let timer
   let start
+  let last = -Infinity
+  const activate = (event) => {
+    const now = performance.now()
+    if (now - last < options.repeatGuard) return
+    last = now
+    onActivate(event)
+  }
   const clear = () => {
     clearTimeout(timer)
     start = undefined
@@ -84,6 +101,13 @@ export function bindActivation(button, activate, { dwell = 0, tapDuringDwell = f
     if (start) return false
     start = [event.clientX, event.clientY]
     button.classList.add('is-pressing')
+    if (options.relaxed) {
+      try {
+        button.setPointerCapture(event.pointerId)
+      } catch {
+        // Synthetic or already released pointers cannot be captured.
+      }
+    }
     if (dwell) timer = setTimeout(() => {
       clear()
       activate(event)
@@ -92,7 +116,8 @@ export function bindActivation(button, activate, { dwell = 0, tapDuringDwell = f
   new InputSurface(button, {
     start: begin,
     move(event) {
-      if (start && Math.hypot(event.clientX - start[0], event.clientY - start[1]) > travel) clear()
+      const limit = options.relaxed ? Math.max(travel, 56) : travel
+      if (start && Math.hypot(event.clientX - start[0], event.clientY - start[1]) > limit) clear()
     },
     end(event) {
       const tap = start && (!dwell || tapDuringDwell)
@@ -101,7 +126,9 @@ export function bindActivation(button, activate, { dwell = 0, tapDuringDwell = f
     },
     cancel: clear,
   }, signal)
-  button.addEventListener('pointerleave', clear, { signal })
+  button.addEventListener('pointerleave', () => {
+    if (!options.relaxed) clear()
+  }, { signal })
   button.addEventListener('click', (event) => {
     if (event.detail === 0) activate()
   }, { signal })
@@ -150,5 +177,49 @@ export class SwitchAdapter {
       }
       targets[index < 0 ? 0 : (index + direction % targets.length + targets.length) % targets.length].focus()
     }, { signal })
+  }
+}
+
+// Moves a highlight through the scope's switch targets so one switch press (Space or
+// Enter) can choose. Stops after three quiet passes; any key or press restarts it.
+export class ScanCycle {
+  constructor(scope, signal) {
+    this.scope = scope
+    this.signal = signal
+    this.quiet = 0
+    const wake = () => {
+      this.quiet = 0
+      this.schedule()
+    }
+    document.addEventListener('keydown', wake, { capture: true, signal })
+    document.addEventListener('pointerdown', wake, { capture: true, signal })
+    signal.addEventListener('abort', () => {
+      clearTimeout(this.timer)
+      this.current?.classList.remove('is-scanned')
+    }, { once: true })
+    this.schedule()
+  }
+
+  schedule() {
+    clearTimeout(this.timer)
+    const interval = scanSpeeds[options.scanning]
+    if (!interval || this.signal.aborted) {
+      this.current?.classList.remove('is-scanned')
+      return
+    }
+    this.timer = setTimeout(() => this.step(), interval)
+  }
+
+  step() {
+    if (document.querySelector('dialog[open]')) return this.schedule()
+    const targets = [...(this.scope.matches('[data-switch]') ? [this.scope] : []), ...this.scope.querySelectorAll('[data-switch]')]
+      .filter((target) => !target.disabled && target.getClientRects().length && getComputedStyle(target).visibility !== 'hidden')
+    if (!targets.length) return this.schedule()
+    this.current?.classList.remove('is-scanned')
+    if (++this.quiet > targets.length * 3) return
+    this.current = targets[(targets.indexOf(this.current) + 1) % targets.length]
+    this.current.classList.add('is-scanned')
+    this.current.focus({ preventScroll: true })
+    this.schedule()
   }
 }

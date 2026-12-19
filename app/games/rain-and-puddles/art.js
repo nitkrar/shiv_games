@@ -9,3 +9,5 @@ export const card = `<path d="M0 143q52-21 110 1t115-6q94-30 235 10v52H0" fill="
 <path d="M148 110a83 68 0 0 1 164 0q-20-15-40 0-22-14-42 0-21-14-42 0-20-15-40 0Z" fill="none" stroke="#a86f4a" stroke-width="2.2" stroke-linejoin="round"/>
 <path d="M230 42v-8" stroke="#544c65" stroke-width="4" stroke-linecap="round"/></g>
 <path d="m127 144 4 5m208-5-4 4m-215 7h6m217-1h6" stroke="#f4faff" stroke-width="3" stroke-linecap="round"/>`
+
+export const umbrellaIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 8 0 0 1 18 0q-2-1.5-4.5 0-2.25-1.5-4.5 0-2.25-1.5-4.5 0Q5 10.5 3 12Z" fill="#f3b24f" stroke="#a86f4a" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 4.2V3m0 9v6.5a2 2 0 0 1-4 0" fill="none" stroke="#544c65" stroke-width="1.8" stroke-linecap="round"/></svg>'

@@ -1,9 +1,8 @@
 import { animalPortrait } from '../../packages/core-assets/index.js'
 import { bindActivation, forgivingHitbox } from '../../packages/core-input/index.js'
 import { defineActivity } from '../../packages/core-shell/activity.js'
+import { foodArt } from './art.js'
 export { card } from './art.js'
-
-const icons = { Apple: '🍎', Cup: '🥛', Spoon: '🥄', Banana: '🍌', Cracker: '🍘', Berries: '🫐' }
 
 export const game = defineActivity((stage, ctx) => {
   stage.innerHTML = `<div class="snack-play"><div class="snack-characters">${['Bear', 'Rabbit'].map((name) => `<button class="snack-friend" data-switch aria-label="Feed ${name.toLowerCase()}">${animalPortrait(name.toLowerCase())}<span>${name}</span></button>`).join('')}</div>
@@ -15,7 +14,7 @@ export const game = defineActivity((stage, ctx) => {
   let feeding = false
   let trayEvents
   let preset
-  friends.forEach((friend) => bindActivation(friend, (event) => {
+  function feed(friend, event) {
     if (feeding || !selected) return
     ctx.input(event)
     const name = friend.textContent
@@ -32,7 +31,8 @@ export const game = defineActivity((stage, ctx) => {
       tray.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false')
       feedback.textContent = 'Pick a snack'
     }, duration)
-  }, { travel: 32, signal: ctx.signal }))
+  }
+  friends.forEach((friend) => bindActivation(friend, (event) => feed(friend, event), { travel: 32, signal: ctx.signal }))
   ctx.signal.addEventListener('abort', () => trayEvents?.abort(), { once: true })
   return { preset(value) {
     preset = value
@@ -41,7 +41,7 @@ export const game = defineActivity((stage, ctx) => {
     trayEvents?.abort()
     trayEvents = new AbortController()
     tray.style.setProperty('--food-count', value.snackFoods.length)
-    tray.innerHTML = value.snackFoods.map((name) => `<button class="food" aria-pressed="${name === selected}" data-switch><span aria-hidden="true">${icons[name]}</span>${name}</button>`).join('')
+    tray.innerHTML = value.snackFoods.map((name) => `<button class="food" aria-pressed="${name === selected}" data-switch><span aria-hidden="true">${foodArt(name)}</span>${name}</button>`).join('')
     if (!feeding) feedback.textContent = selected ? 'Choose a friend' : 'Pick a snack'
     for (const [index, button] of [...tray.children].entries()) {
       bindActivation(forgivingHitbox(button), (event) => {
@@ -49,7 +49,9 @@ export const game = defineActivity((stage, ctx) => {
         ctx.input(event)
         selected = value.snackFoods[index]
         for (const item of tray.children) item.setAttribute('aria-pressed', item === button)
-        feedback.textContent = 'Choose a friend'
+        // With one friend there is nothing to choose, so the snack goes straight to them.
+        if (friends[1].hidden) feed(friends[0])
+        else feedback.textContent = 'Choose a friend'
       }, { travel: 32, signal: trayEvents.signal })
     }
   } }

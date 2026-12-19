@@ -8,25 +8,30 @@ npm run dev
 
 Open http://127.0.0.1:5173. Restart the command to rebuild after editing the source. To play from another device on your network, run `HOST=0.0.0.0 npm run dev` and open the computer’s LAN address on port 5173.
 
-The home page shows all six games together in a fixed 3 × 2 grid (2 × 3 on narrow portrait screens). Tap **Controls** to open settings. Keyboard and switch users can focus game tiles with Tab or the arrow keys and activate them with Space or Enter.
+The home page shows all six games together in a fixed 3 × 2 grid (2 × 3 on narrow portrait screens). Tap **Controls** to open settings. Keyboard and switch users can focus game tiles with Tab or the arrow keys and activate them with Space or Enter. With **Touch → Switch scanning** on, a highlight steps through the game tiles, or through the play targets inside a game, and Space or Enter chooses the highlighted one. Scanning pauses after three passes with no press and restarts on any key or touch.
 
 Game tiles and play targets also respond to presses just outside their edges, up to a quarter of their size. A press always goes to the target it touches, or else to the nearest one.
 
 Tap **Back** to return to the hub from any game. Tap **Restart** to start the game over with the same settings.
 
-Big Shape Nest deals three different shapes from a set of nine each time the game starts or restarts. Tap a piece and then its nest, and the piece glides in. Pieces can also be dragged: drop one partly over its nest and it snaps in, or anywhere else and it slides back.
+Big Shape Nest deals three different shapes from a set of nine each time the game starts or restarts, unless **Play → Same shapes and instruments on restart** is on. Tap a piece and then its nest, and the piece glides in. Pieces can also be dragged: drop one partly over its nest and it snaps in, or anywhere else and it slides back.
 
-Peek-a-Boo Barn cycles through 12 animals. **Play settings → Animal pictures** switches between drawings and photos in every game that shows animals. The caption and spoken greeting appear 1½ seconds after the doors finish opening.
+Peek-a-Boo Barn cycles through 12 animals. **Play → Animal pictures** switches between drawings and photos in every game that shows animals. The caption and spoken greeting appear 1½ seconds after the doors finish opening.
 
-Sound Garden deals three instruments from a set of seven each time it starts or restarts. The instrument pictures match the sampled sounds. Choose a single instrument in **Game settings** to show one large play button. After each play, the next instrument glows softly for a few seconds to invite another player's turn; turn this off with **Glow to invite a turn**.
+Sound Garden deals three instruments from a set of seven the same way. The instrument pictures match the sampled sounds. Choose a single instrument in **Games** to show one large play button. After each play, the next instrument glows softly for a few seconds to invite another player's turn; turn this off with **Glow to invite a turn**.
 
-Find It names one item and shows 2 or 4 large pictures. The child taps the one they hear. Choose the category (animals, colors, shapes or colored shapes) and the number of choices in **Game settings**. A wrong pick repeats the prompt with no error signal; after two wrong picks, the right picture glows. Tap the prompt to hear it again. A correct pick plays a chime and moves to a new item.
+Find It names one item and shows 2 or 4 large pictures. The child taps the one they hear. Choose the category (animals, colors, shapes or colored shapes) and the number of choices in **Games**. A wrong pick repeats the prompt with no error signal; after two wrong picks, the right picture glows. Tap the prompt to hear it again. A correct pick plays a chime and moves to a new item.
 
-In Snack Time Helper, tap a large snack card and then a friend. The tray can show up to six foods and wraps to two rows on narrow screens with room for both rows.
+In Snack Time Helper, tap a large snack card and then a friend. With one friend, tapping a snack feeds them straight away. The tray can show up to six foods and wraps to two rows on narrow screens with room for both rows.
 
-Controls include launch mode, palette, motion, volume, accessibility settings for each game, and play summaries. The summary uses the last 100 completed local sessions. Clearing the summary removes the saved play history from this browser. Haptics depend on browser and device support.
+**Controls** has four tabs:
 
-Under **Controls → Play settings**, choose **Upbeat** or **Gentle** sound effects. **Playful** uses bundled synthetic speech clips for game names, barn greetings, instrument labels, and Find It prompts. Lines without a bundled clip use the device voice. Choose **Device voice** to use your browser’s speech or **Off** to hear only sound effects. Volume and mute apply to both speech and sound effects.
+- **Play:** palette, motion, contrast, animal pictures, sound, voice, and volume.
+- **Touch:** launching a game with a tap or a ⅓, ⅔ or 1 second hold; accepting whole-hand presses (otherwise presses wider than 44 px count as a resting palm and are ignored); how far a finger can move during a tap; ignoring repeat taps on the same target within ½, 1 or 2 seconds; and switch scanning speed.
+- **Games:** settings for each game.
+- **Summary:** play summaries. The summary uses the last 100 completed local sessions. Clearing the summary removes the saved play history from this browser. Haptics depend on browser and device support.
+
+Under **Controls → Play**, choose **Upbeat** or **Gentle** sound effects. **Playful** uses bundled synthetic speech clips for game names, barn greetings, instrument labels, and Find It prompts. Lines without a bundled clip use the device voice. Choose **Device voice** to use your browser’s speech or **Off** to hear only sound effects. Volume and mute apply to both speech and sound effects.
 
 ## Build and verify
 
