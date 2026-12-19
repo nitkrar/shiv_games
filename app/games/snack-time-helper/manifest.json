@@ -3,6 +3,7 @@
   "title": "Snack Time Helper",
   "art": "snack",
   "description": "Share a little snack",
+  "prompt": "Pick a snack to share with a friend.",
   "hubSlot": {
     "index": 4
   },

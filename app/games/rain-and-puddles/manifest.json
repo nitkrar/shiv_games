@@ -3,6 +3,7 @@
   "title": "Rain & Puddles",
   "art": "rain",
   "description": "Make little splashes",
+  "prompt": "Tap or drag to make ripples.",
   "hubSlot": {
     "index": 0
   },

@@ -1,3 +1,19 @@
+function flower(x, y, scale, petal, center) {
+  return `<g transform="translate(${x} ${y}) scale(${scale})"><path d="M0 0q-8 24 0 63" fill="none" stroke="#43836d" stroke-width="5" stroke-linecap="round"/><path d="M-2 43Q-19 22-28 29q3 18 26 19m1 5q13-26 26-19-2 17-26 23" fill="#64a086"/><path d="M0-12C-24-38-40-10-18 0c-23 17 0 37 17 16 15 22 38 1 19-16C38-21 11-34 0-12Z" fill="${petal}"/><circle r="11" fill="${center}"/><path d="M-3 1q3 4 6 0" fill="none" stroke="#775941" stroke-width="1.4" stroke-linecap="round"/></g>`
+}
+
+export const card = `<path d="M0 134q68-39 145 0t145-9q76-43 170 13v62H0" fill="#bcdac4"/>
+<path d="M0 163q62-32 138-8t166-9q76-23 156 7v47H0" fill="#a6cdb2"/>
+<path d="M0 177q88-15 166 1t160-3q61-11 134 0v25H0" fill="#9cc2a8"/>
+<path d="M79 64v-17l16-4v17M342 34v19m0-19q12 3 13 9m34 43V69l13-4v17" fill="none" stroke="#548d79" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#548d79"><ellipse cx="75" cy="65" rx="5" ry="3.6" transform="rotate(-20 75 65)"/><ellipse cx="91" cy="61" rx="5" ry="3.6"/><ellipse cx="338" cy="54" rx="5" ry="3.6"/><ellipse cx="385" cy="87" rx="5" ry="3.6"/><ellipse cx="398" cy="83" rx="5" ry="3.6"/></g>
+${flower(123, 105, .97, '#cf819f', '#ffe0a0')}
+${flower(230, 84, 1.38, '#f3bf66', '#fae0a0')}
+${flower(329, 107, .95, '#9c8ac6', '#fff0ae')}
+${flower(62, 150, .38, '#f4e5c1', '#e8b66c')}
+${flower(405, 151, .45, '#f4e5c1', '#e8b66c')}
+<g fill="#f0f7e9"><circle cx="145" cy="50" r="4"/><circle cx="294" cy="62" r="4"/><circle cx="269" cy="39" r="3"/><circle cx="62" cy="109" r="3"/></g>`
+
 const art = {
   bell: `
     <path d="M52 28v-7a12 12 0 0 1 24 0v7" stroke="#976646" stroke-width="7" fill="none"/>

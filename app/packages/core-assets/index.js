@@ -1,0 +1,5 @@
+export { animalPhoto, animalPortrait } from './animals.js'
+export { catalog } from './catalog.js'
+export { icon, logo, scene } from './icons.js'
+export { shapeSvg } from './shapes.js'
+export { voiceClip } from './voices.js'

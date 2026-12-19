@@ -1,4 +1,4 @@
-import { voiceLines } from './voice-lines.js'
+import { voiceClip } from '../core-assets/index.js'
 
 const gentle = {
   bell: [{ duration: 0.46 }],
@@ -55,12 +55,12 @@ export class AudioEngine {
 
   async playSpeech(text, { rate = 0.8, pitch = 1 } = {}, signal) {
     const { voiceStyle } = this.getProfile()
-    const clip = voiceStyle === 'playful' && voiceLines.get(text)
+    const clip = voiceStyle === 'playful' && voiceClip(text)
     if (clip) {
       this.prepare()
       if (this.context) {
         try {
-          const buffer = await this.loadClip(new URL(`./voices/${clip}.wav`, import.meta.url))
+          const buffer = await this.loadClip(new URL(clip))
           const { muted, volume } = this.getProfile()
           if (signal.aborted || muted || !volume) return
           const source = this.context.createBufferSource()

@@ -1,10 +1,13 @@
-import { scene } from '../../graphics.js'
+import { animalPhoto, animalPortrait, catalog, scene } from '../../packages/core-assets/index.js'
 import { bindActivation, forgivingHitbox } from '../../packages/core-input/index.js'
 import { defineActivity } from '../../packages/core-shell/activity.js'
-import { animalPortrait, animals } from './animals.js'
+import { card } from './art.js'
+
+export { card }
+const animals = catalog.animals
 
 export const game = defineActivity((stage, ctx) => {
-  stage.innerHTML = `<div class="stage-scenery">${scene('barn')}</div>
+  stage.innerHTML = `<div class="stage-scenery">${scene(card)}</div>
     <button class="barn-door" aria-label="Open the barn door" aria-expanded="false" data-switch>
       <span class="barn-animal" aria-hidden="true"></span>
       <span class="door-panel left" aria-hidden="true"></span><span class="door-panel right" aria-hidden="true"></span>
@@ -20,9 +23,8 @@ export const game = defineActivity((stage, ctx) => {
   let pendingReveal
   let greetingTimer
   function drawAnimal() {
-    const animal = animals[index]
-    const photo = new URL(`./assets/${animal.toLowerCase()}.jpg`, import.meta.url)
-    face.innerHTML = art === 'photos' ? `<img alt="" src="${photo}">` : animalPortrait(animal)
+    const { id } = animals[index]
+    face.innerHTML = art === 'photos' ? `<img alt="" src="${animalPhoto(id)}">` : animalPortrait(id)
   }
   async function greetAfterOpening(animal) {
     const reveal = Symbol()
@@ -31,7 +33,7 @@ export const game = defineActivity((stage, ctx) => {
     await Promise.allSettled(opening)
     if (ctx.signal.aborted || pendingReveal !== reveal) return
     greetingTimer = setTimeout(() => {
-      const greeting = `Hello, ${animal.toLowerCase()}!`
+      const greeting = `Hello, ${animal.label.toLowerCase()}!`
       label.textContent = greeting
       ctx.audio.speakOnce(greeting, { rate: 1.05, pitch: 1.22 })
     }, 1500)

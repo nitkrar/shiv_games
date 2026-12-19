@@ -9,8 +9,8 @@ const path = new URL('../app/games/', import.meta.url)
 const dirs = (await readdir(path, { withFileTypes: true })).filter((entry) => entry.isDirectory())
 const games = await Promise.all(dirs.map(async ({ name }) => {
   const manifest = JSON.parse(await readFile(new URL(`${name}/manifest.json`, path), 'utf8'))
-  const { game } = await import(new URL(`${name}/index.js`, path))
-  return { manifest, game }
+  const { game, card } = await import(new URL(`${name}/index.js`, path))
+  return { manifest, game, card }
 }))
 
 test('registered activities fill unique slots and expose their full lifecycle', () => {
@@ -67,4 +67,10 @@ test('telemetry records accepted input zones and excludes paused time', (t) => {
   assert.equal(item.time_on_task_ms, 3000)
   assert.deepEqual(item.input_heatmap_zones, [0, 0, 0, 1])
   assert.equal(item.active_sensory_preset.palette, 'daylight')
+})
+
+test('asset catalog stays readable by the generator scripts', async () => {
+  const source = await readFile(new URL('../app/packages/core-assets/catalog.js', import.meta.url), 'utf8')
+  const { catalog } = await import('../app/packages/core-assets/catalog.js')
+  assert.deepEqual(JSON.parse(source.split('=').slice(1).join('=')), catalog)
 })

@@ -1,11 +1,24 @@
-import { animalFace } from '../../graphics.js'
+function face(animal) {
+  const colors = { goat: ['#fff1dd', '#ba9a82', '#efafae'], sheep: ['#fff8e7', '#9a705c', '#efbcac'], bear: ['#cca173', '#936146', '#f2c398'], rabbit: ['#e7cdb3', '#b78b79', '#f2ada9'] }
+  const [fur, detail, nose] = colors[animal]
+  const rabbit = animal === 'rabbit'
+  return `<svg viewBox="0 0 160 150" aria-hidden="true">
+    ${rabbit ? `<ellipse cx="57" cy="45" rx="13" ry="35" fill="${fur}" transform="rotate(-14 57 45)"/><ellipse cx="103" cy="45" rx="13" ry="35" fill="${fur}" transform="rotate(14 103 45)"/><ellipse cx="57" cy="42" rx="6" ry="22" fill="${nose}" transform="rotate(-14 57 42)"/><ellipse cx="103" cy="42" rx="6" ry="22" fill="${nose}" transform="rotate(14 103 42)"/>` : `<ellipse cx="37" cy="56" rx="21" ry="16" fill="${detail}" transform="rotate(24 37 56)"/><ellipse cx="123" cy="56" rx="21" ry="16" fill="${detail}" transform="rotate(-24 123 56)"/>`}
+    <ellipse cx="80" cy="84" rx="53" ry="48" fill="${fur}"/>
+    ${animal === 'goat' ? `<path d="M51 52q-9-15 0-32 1 13 14 23m30 0q13-10 14-23 9 17 0 32" fill="${detail}"/><path d="M68 120h24q-4 22-13 23-8-6-11-23Z" fill="${fur}"/>` : ''}
+    ${animal === 'sheep' ? `<ellipse cx="80" cy="87" rx="34" ry="37" fill="${detail}"/><g fill="${fur}"><circle cx="59" cy="51" r="15"/><circle cx="77" cy="45" r="16"/><circle cx="98" cy="50" r="15"/></g>` : ''}
+    <circle cx="62" cy="81" r="4.2" fill="#3e313b"/><circle cx="98" cy="81" r="4.2" fill="#3e313b"/>
+    <ellipse cx="80" cy="106" rx="28" ry="17" fill="${nose}"/>
+    <path d="M76 103q4-4 8 0l-4 4Zm-6 8q10 8 20 0" fill="#62443c" stroke="#62443c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`
+}
 
 const portrait = (art) => `<svg viewBox="0 0 160 150" aria-hidden="true">${art}</svg>`
 
 const portraits = {
-  Goat: animalFace('Goat'),
-  Sheep: animalFace('Sheep'),
-  Horse: portrait(`
+  goat: face('goat'),
+  sheep: face('sheep'),
+  horse: portrait(`
     <path d="M102 27q28 4 22 37l11 83H81l-2-105Z" fill="#4b302b"/>
     <path d="M66 99q7-16 27-21l19 68H49Z" fill="#a76346"/>
     <path d="M51 52C40 43 37 21 43 10q18 9 25 30m24-1q9-20 28-26 3 26-13 40" fill="#a76346" stroke="#804b3a" stroke-width="2" stroke-linejoin="round"/>
@@ -17,7 +30,7 @@ const portraits = {
     <g fill="#342624"><circle cx="59" cy="69" r="4"/><circle cx="100" cy="69" r="4"/><ellipse cx="65" cy="110" rx="4.2" ry="3"/><ellipse cx="91" cy="110" rx="4.2" ry="3"/></g>
     <path d="M72 122q6 4 13 0" fill="none" stroke="#392827" stroke-width="2" stroke-linecap="round"/>
   `),
-  Cow: portrait(`
+  cow: portrait(`
     <path d="M47 63Q13 57 13 40q19-7 37 11m63 12q34-6 34-23-19-7-37 11" fill="#52433f"/>
     <path d="M40 49q-9-13-3-30 4 11 19 24m64 6q9-13 3-30-4 11-19 24" fill="#e2c6a0"/>
     <path d="M29 81c0-32 23-46 51-46s51 14 51 46-21 50-51 50-51-18-51-50Z" fill="#fff7e9"/>
@@ -26,7 +39,7 @@ const portraits = {
     <g fill="#392c32"><circle cx="58" cy="79" r="4.2"/><circle cx="102" cy="79" r="4.2"/><ellipse cx="65" cy="108" rx="4.1" ry="3"/><ellipse cx="95" cy="108" rx="4.1" ry="3"/></g>
     <path d="M72 118q8 5 16 0" fill="none" stroke="#844f58" stroke-width="2" stroke-linecap="round"/>
   `),
-  Pig: portrait(`
+  pig: portrait(`
     <path d="M42 61Q17 49 23 20q25 2 41 29m54 12q25-12 19-41-25 2-41 29" fill="#e99c9f" stroke="#ba696e" stroke-width="2" stroke-linejoin="round"/>
     <path d="M28 28q16 4 25 19l-13 6q-11-10-12-25m104 0q-16 4-25 19l13 6q11-10 12-25" fill="#c97680"/>
     <path d="M26 84c0-30 22-47 54-47s54 17 54 47-22 47-54 47-54-17-54-47Z" fill="#f3b6b4"/>
@@ -34,7 +47,7 @@ const portraits = {
     <g fill="#49313c"><circle cx="53" cy="79" r="4.1"/><circle cx="107" cy="79" r="4.1"/><ellipse cx="71" cy="97" rx="4" ry="5"/><ellipse cx="89" cy="97" rx="4" ry="5"/></g>
     <path d="M73 120q7 4 14 0" fill="none" stroke="#9d535d" stroke-width="2" stroke-linecap="round"/>
   `),
-  Hen: portrait(`
+  hen: portrait(`
     <path d="M63 51q-12-14-7-21 7-8 17 6-5-25 5-25 9-1 12 21 8-17 16-12 9 6-3 28Z" fill="#bd5747"/>
     <path d="M58 78q-1-22 14-33 18-13 37-2 17 12 17 37-1 18-23 29 19 12 18 30H32q3-17 26-26c-13-10-14-29 0-35Z" fill="#f8ebd0"/>
     <path d="M118 74q15-2 26 8l-22 12-8-9Z" fill="#e1a64e" stroke="#b07933" stroke-width="1.5" stroke-linejoin="round"/>
@@ -42,7 +55,7 @@ const portraits = {
     <path d="M58 87q15 6 22 19-12 9-28 2m7 9q11 5 20 2" fill="none" stroke="#d4b68c" stroke-width="3" stroke-linecap="round"/>
     <circle cx="107" cy="69" r="4.6" fill="#382d2d"/>
   `),
-  Duck: portrait(`
+  duck: portrait(`
     <path d="M57 114v17m43-17v17" stroke="#a96539" stroke-width="5" stroke-linecap="round"/>
     <path d="M56 129q8 0 19 8-10 4-28 3-4-7 9-11m43 0q8 0 19 8-10 4-28 3-4-7 9-11" fill="#d9924e"/>
     <path d="M15 80q13 7 31 3c14-3 26-18 38-19 18-3 36 7 40 20 8 24-18 39-48 39-27 0-54-13-61-43Z" fill="#b8b8b6"/>
@@ -54,8 +67,9 @@ const portraits = {
     <path d="M129 41q7 3 15 5 11 3 7 8-5 6-23 2-6-4 1-15Z" fill="#edbf58"/>
     <circle cx="118" cy="39" r="3.9" fill="#342c36"/>
   `),
-  Rabbit: animalFace('Rabbit'),
-  Donkey: portrait(`
+  rabbit: face('rabbit'),
+  bear: face('bear'),
+  donkey: portrait(`
     <path d="M52 64Q28 38 34 10q20 3 35 46m38 8q24-26 18-54-20 3-35 46" fill="#8e8997" stroke="#716776" stroke-width="2" stroke-linejoin="round"/>
     <path d="M40 19q11 7 20 34l-6 4q-14-18-14-38m80 0q-11 7-20 34l6 4q14-18 14-38" fill="#d1aab1"/>
     <path d="M56 111q-8 21-13 32h74q-5-11-13-32Z" fill="#807887"/>
@@ -65,7 +79,7 @@ const portraits = {
     <g fill="#443741"><circle cx="59" cy="78" r="4.1"/><circle cx="101" cy="78" r="4.1"/><ellipse cx="68" cy="111" rx="3.6" ry="2.7"/><ellipse cx="92" cy="111" rx="3.6" ry="2.7"/></g>
     <path d="M74 122q6 3 12 0" fill="none" stroke="#72606a" stroke-width="2" stroke-linecap="round"/>
   `),
-  Turkey: portrait(`
+  turkey: portrait(`
     <path d="M62 112C28 105 11 82 12 62q0-20 17-21-3-22 15-26 15-2 24 13 8-22 26-20 18 3 20 25 20-11 30 5 10 13-2 33 15 10 1 28-16 17-46 18Z" fill="#a76b55"/>
     <path d="M85 94q-35-16-56-53m57 53Q58 62 46 19m42 75 4-80m0 80q30-34 40-57m-35 58q26-12 47-21" fill="none" stroke="#d8a581" stroke-width="4" stroke-linecap="round"/>
     <path d="M61 124v13m33-13v13m-41 0h17m16 0h17" fill="none" stroke="#a87048" stroke-width="4" stroke-linecap="round"/>
@@ -76,7 +90,7 @@ const portraits = {
     <path d="M39 65q-12 11-6 20 7 7 13-6l1-11Z" fill="#bd665c"/>
     <circle cx="48" cy="55" r="3.4" fill="#392d37"/>
   `),
-  Alpaca: portrait(`
+  alpaca: portrait(`
     <path d="M57 53Q44 24 47 12q17 6 24 34m26 1q7-28 24-34 3 12-10 41" fill="#dec2a3" stroke="#bd997b" stroke-width="2" stroke-linejoin="round"/>
     <path d="M54 23q8 6 12 24l-7 3q-5-13-5-27m60 1q-8 6-12 24l7 3q5-13 5-27" fill="#bd8e85"/>
     <path d="M54 80q-8 23-5 63h58q-13-27-3-55Z" fill="#e7d1b5"/>
@@ -86,7 +100,7 @@ const portraits = {
     <circle cx="101" cy="65" r="3.8" fill="#4b3840"/>
     <path d="M122 74q5-3 7 0m-12 9q5 2 9 0" fill="none" stroke="#70505a" stroke-width="1.9" stroke-linecap="round"/>
   `),
-  Dog: portrait(`
+  dog: portrait(`
     <path d="M55 97q-25 20-26 45h102q-1-25-26-45Z" fill="#555360"/>
     <path d="M57 105q7 22 23 35 17-13 23-35Z" fill="#f8edde"/>
     <path d="M32 64Q15 48 21 18q24 0 41 30m66 16q17-16 11-46-24 0-41 30" fill="#504b57" stroke="#403744" stroke-width="2" stroke-linejoin="round"/>
@@ -99,5 +113,5 @@ const portraits = {
   `),
 }
 
-export const animals = Object.keys(portraits)
-export const animalPortrait = (animal) => portraits[animal]
+export const animalPortrait = (id) => portraits[id]
+export const animalPhoto = (id) => new URL(`./photos/${id}.jpg`, import.meta.url).href

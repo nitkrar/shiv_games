@@ -1,16 +1,9 @@
+import { catalog } from '../core-assets/index.js'
+
 const key = 'little-playroom.profile.v1'
 
-export const gardenInstruments = {
-  bell: 'Bell',
-  guitar: 'Guitar',
-  drum: 'Drum',
-  piano: 'Piano',
-  xylophone: 'Xylophone',
-  tambourine: 'Tambourine',
-  maracas: 'Maracas',
-}
-
-export const foods = ['Apple', 'Cup', 'Spoon', 'Banana', 'Cracker', 'Berries']
+export const gardenInstruments = Object.fromEntries(catalog.instruments.map(({ id, label }) => [id, label]))
+export const foods = catalog.foods.map(({ label }) => label)
 
 const defaults = {
   launch_mode: 'instant_tap',

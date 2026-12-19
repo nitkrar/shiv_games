@@ -1,11 +1,12 @@
-import { animalFace } from '../../graphics.js'
+import { animalPortrait } from '../../packages/core-assets/index.js'
 import { bindActivation, forgivingHitbox } from '../../packages/core-input/index.js'
 import { defineActivity } from '../../packages/core-shell/activity.js'
+export { card } from './art.js'
 
 const icons = { Apple: '🍎', Cup: '🥛', Spoon: '🥄', Banana: '🍌', Cracker: '🍘', Berries: '🫐' }
 
 export const game = defineActivity((stage, ctx) => {
-  stage.innerHTML = `<div class="snack-play"><div class="snack-characters">${['Bear', 'Rabbit'].map((name) => `<button class="snack-friend" data-switch aria-label="Feed ${name.toLowerCase()}">${animalFace(name)}<span>${name}</span></button>`).join('')}</div>
+  stage.innerHTML = `<div class="snack-play"><div class="snack-characters">${['Bear', 'Rabbit'].map((name) => `<button class="snack-friend" data-switch aria-label="Feed ${name.toLowerCase()}">${animalPortrait(name.toLowerCase())}<span>${name}</span></button>`).join('')}</div>
     <p class="snack-feedback" role="status">Pick a snack</p><div class="snack-tray"></div></div>`
   const friends = [...stage.querySelectorAll('.snack-friend')].map(forgivingHitbox)
   const tray = stage.querySelector('.snack-tray')

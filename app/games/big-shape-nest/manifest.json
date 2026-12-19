@@ -3,6 +3,7 @@
   "title": "Big Shape Nest",
   "art": "shapes",
   "description": "Find where shapes fit",
+  "prompt": "Move a shape to its nest.",
   "hubSlot": {
     "index": 2
   },

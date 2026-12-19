@@ -42,9 +42,13 @@ Partial builds package the selected game modules and leave their tiles in the sa
 
 ## Assets
 
-See the [barn photo credits](app/games/peek-a-boo-barn/assets/photo-credits.txt) for sources and licenses.
+Assets used by more than one game live in `app/packages/core-assets/`: the catalog of animals, shapes, instruments and foods (`catalog.js`), animal drawings and photos, shape drawings, interface icons, and the Playful voice clips. Assets used by only one game, such as scene art and instrument sounds, stay in that game's folder.
 
-The **Playful** clips were synthesized with Kokoro v1.0. Run `python scripts/generate-voices.py <model> <voices>` with `kokoro-onnx` installed to regenerate them. See the [voice credits](app/packages/core-audio/voices/credits.txt) for sources.
+`catalog.js` must stay valid JSON after `export const catalog =`, because the generator scripts read it. `npm test` checks this.
+
+See the [animal photo credits](app/packages/core-assets/photos/credits.txt) for sources and licenses.
+
+The **Playful** clips were synthesized with Kokoro v1.0. Run `python scripts/generate-voices.py <model> <voices>` with `kokoro-onnx` installed to regenerate them and `voice-lines.js`. The script takes game titles from the manifests and other lines from the catalog. See the [voice credits](app/packages/core-assets/voices/credits.txt) for sources.
 
 Sound Garden uses instrument clips rendered from GeneralUser GS. Run `python scripts/generate-instrument-sounds.py <soundfont>` with TinySoundFont and NumPy installed to regenerate them. [SoundFont license](app/games/sound-garden/assets/generaluser-gs-license.txt)
 

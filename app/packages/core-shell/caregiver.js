@@ -1,4 +1,4 @@
-import { icon } from '../../graphics.js'
+import { icon } from '../core-assets/index.js'
 import { foods, gardenInstruments } from '../core-profile/index.js'
 import { zones } from '../core-telemetry/index.js'
 

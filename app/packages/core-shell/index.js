@@ -1,4 +1,4 @@
-import { icon, logo, scene } from '../../graphics.js'
+import { icon, logo, scene } from '../core-assets/index.js'
 import { AudioEngine } from '../core-audio/index.js'
 import { bindActivation, forgivingHitbox, SwitchAdapter } from '../core-input/index.js'
 import { ProfileStore } from '../core-profile/index.js'
@@ -6,14 +6,6 @@ import { TelemetryRecorder } from '../core-telemetry/index.js'
 import { applyTheme, IdleBreathingSurface } from '../core-theme/index.js'
 import { caregiverDialog } from './caregiver.js'
 import { registerGames } from './registry.js'
-
-const prompts = {
-  rain: 'Tap or drag to make ripples.',
-  barn: 'Tap the door to see who’s inside.',
-  shapes: 'Move a shape to its nest.',
-  garden: 'Tap an instrument to play it.',
-  snack: 'Pick a snack to share with a friend.',
-}
 
 export class HubShell {
   constructor(root, entries) {
@@ -99,10 +91,10 @@ export class HubShell {
   }
 
   hubMarkup() {
-    const cards = this.entries.map(({ manifest }) => {
+    const cards = this.entries.map(({ manifest, card }) => {
       const { id, title, description, art, hubSlot } = manifest
       return `<button class="game-card ${art}" data-game="${id}" data-switch data-slot="${hubSlot.index}" aria-label="${title}">
-        <span class="card-art">${scene(art)}</span>
+        <span class="card-art">${scene(card)}</span>
         <span class="card-caption"><span class="card-copy"><span class="card-title">${title}</span><span class="card-description">${description}</span></span>
         <span class="play-icon">${icon('play')}</span></span>
       </button>`
@@ -114,9 +106,9 @@ export class HubShell {
     </main>`
   }
 
-  gameMarkup({ title, art }) {
+  gameMarkup({ title, art, prompt }) {
     return `<main class="activity ${art}"><div class="activity-top">
-      <div class="activity-intro"><h1 tabindex="-1">${title}</h1><p>${prompts[art]}</p></div>
+      <div class="activity-intro"><h1 tabindex="-1">${title}</h1><p>${prompt}</p></div>
       <button class="activity-action" data-action="back" data-switch type="button">${icon('back')} Back</button>
       <button class="activity-action" data-action="restart" data-switch type="button">${icon('restart')} Restart</button>
     </div><div class="game-stage"></div></main>`

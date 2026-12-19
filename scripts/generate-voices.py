@@ -2,30 +2,12 @@
 
 import argparse
 import json
-from pathlib import Path
 import wave
 
 from kokoro_onnx import Kokoro
 import numpy as np
 
-TITLES = {
-    'Rain & Puddles': ('rain-and-puddles', 'Rain and Puddles!'),
-    'Peek-a-Boo Barn': ('peek-a-boo-barn', 'Peek-a-boo Barn!'),
-    'Big Shape Nest': ('big-shape-nest', 'Big Shape Nest!'),
-    'Sound Garden': ('sound-garden', 'Sound Garden!'),
-    'Snack Time Helper': ('snack-time-helper', 'Snack Time Helper!'),
-}
-ANIMALS = ('goat', 'sheep', 'horse', 'cow', 'pig', 'hen', 'duck', 'rabbit',
-           'donkey', 'turkey', 'alpaca', 'dog')
-INSTRUMENTS = {
-    'Bell': ('bell', 'A bell!'),
-    'Guitar': ('guitar', 'A guitar!'),
-    'Drum': ('drum', 'A drum!'),
-    'Piano': ('piano', 'A piano!'),
-    'Xylophone': ('xylophone', 'A xylophone!'),
-    'Tambourine': ('tambourine', 'A tambourine!'),
-    'Maracas': ('maracas', 'Maracas!'),
-}
+from catalog import ASSETS, load_catalog, load_manifests
 
 
 def save_clip(path, samples, sample_rate):
@@ -46,20 +28,20 @@ def main():
     args = parser.parse_args()
     engine = Kokoro(args.model, args.voices)
 
+    catalog = load_catalog()
     lines = {
-        **TITLES,
-        **{f'Hello, {animal}!': (animal, f'Hello, {animal}!') for animal in ANIMALS},
-        **INSTRUMENTS,
+        **{m['title']: (m['id'], m['title'].replace('&', 'and') + '!') for m in load_manifests()},
+        **{f"Hello, {a['id']}!": (a['id'], f"Hello, {a['id']}!") for a in catalog['animals']},
+        **{i['label']: (i['id'], i['spoken']) for i in catalog['instruments']},
     }
-    package = Path(__file__).resolve().parents[1] / 'app/packages/core-audio'
-    clips = package / 'voices'
+    clips = ASSETS / 'voices'
     clips.mkdir(exist_ok=True)
     for name, spoken in lines.values():
         samples, sample_rate = engine.create(spoken, voice='af_bella', speed=0.95)
         save_clip(clips / f'{name}.wav', samples, sample_rate)
         print(name, flush=True)
     index = {label: name for label, (name, _) in lines.items()}
-    (package / 'voice-lines.js').write_text(
+    (ASSETS / 'voice-lines.js').write_text(
         f'export const voiceLines = new Map(Object.entries({json.dumps(index, indent=2)}))\n',
         encoding='utf-8',
     )

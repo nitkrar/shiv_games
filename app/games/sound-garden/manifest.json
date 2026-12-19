@@ -3,6 +3,7 @@
   "title": "Sound Garden",
   "art": "garden",
   "description": "Play soft sounds",
+  "prompt": "Tap an instrument to play it.",
   "hubSlot": {
     "index": 3
   },

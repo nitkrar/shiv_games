@@ -7,6 +7,8 @@ import wave
 import numpy as np
 from tinysoundfont import Synth
 
+from catalog import load_catalog
+
 SAMPLE_RATE = 24000
 # Entries use General MIDI program numbers, or percussion keys where the program is None.
 INSTRUMENTS = {
@@ -45,6 +47,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('soundfont', help='Path to GeneralUser-GS.sf2')
     args = parser.parse_args()
+    ids = [item['id'] for item in load_catalog()['instruments']]
+    if sorted(ids) != sorted(INSTRUMENTS):
+        raise SystemExit(f'INSTRUMENTS must cover the catalog instruments: {ids}')
     synth = Synth(samplerate=SAMPLE_RATE)
     soundfont = synth.sfload(args.soundfont)
     assets = Path(__file__).resolve().parents[1] / 'app/games/sound-garden/assets'

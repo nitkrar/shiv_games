@@ -3,6 +3,7 @@
   "title": "Peek-a-Boo Barn",
   "art": "barn",
   "description": "Say hello to the animals",
+  "prompt": "Tap the door to see who’s inside.",
   "hubSlot": {
     "index": 1
   },

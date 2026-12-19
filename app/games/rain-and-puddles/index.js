@@ -1,9 +1,12 @@
-import { scene } from '../../graphics.js'
+import { scene } from '../../packages/core-assets/index.js'
 import { bindActivation, forgivingHitbox, InputSurface } from '../../packages/core-input/index.js'
 import { defineActivity } from '../../packages/core-shell/activity.js'
+import { card } from './art.js'
+
+export { card }
 
 export const game = defineActivity((stage, ctx) => {
-  stage.innerHTML = `<div class="stage-scenery">${scene('rain')}</div><div class="rain-effects" aria-hidden="true"></div>
+  stage.innerHTML = `<div class="stage-scenery">${scene(card)}</div><div class="rain-effects" aria-hidden="true"></div>
     <button class="umbrella-control" data-switch aria-pressed="true" aria-label="Close umbrella"><span aria-hidden="true">☂</span></button>`
   const effects = stage.querySelector('.rain-effects')
   const umbrella = forgivingHitbox(stage.querySelector('button'))

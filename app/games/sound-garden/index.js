@@ -1,14 +1,16 @@
-import { scene } from '../../graphics.js'
+import { catalog, scene } from '../../packages/core-assets/index.js'
 import { bindActivation, forgivingHitbox } from '../../packages/core-input/index.js'
-import { gardenInstruments } from '../../packages/core-profile/index.js'
 import { defineActivity } from '../../packages/core-shell/activity.js'
 import { createRoundDealer } from '../../packages/core-shell/round.js'
-import { instrumentArt } from './art.js'
+import { card, instrumentArt } from './art.js'
+
+export { card }
+const gardenInstruments = Object.fromEntries(catalog.instruments.map(({ id, label }) => [id, label]))
 
 const dealInstruments = createRoundDealer(Object.keys(gardenInstruments))
 
 export const game = defineActivity((stage, ctx) => {
-  stage.innerHTML = `<div class="stage-scenery garden-scenery">${scene('garden')}</div><div class="garden-instruments"></div>`
+  stage.innerHTML = `<div class="stage-scenery garden-scenery">${scene(card)}</div><div class="garden-instruments"></div>`
   const tray = stage.querySelector('.garden-instruments')
   const round = dealInstruments()
   let preset
