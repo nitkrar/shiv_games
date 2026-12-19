@@ -1,162 +1,98 @@
-# Toddler  Game Suite (Ages 2–3)
+# Little Playroom Specification (Ages 2–3)
 
 Calm, predictable digital play for 24–36-month-old children.
 
-## Core UX Research Principles & Guardrails
+## 1. Guardrails
 
 - **Low-floor, forgiving, reversible:** No timers, no "game over" screens, and no red-X or negative error states.
-- **Spatial consistency:** Fixed layouts and screen coordinates across sessions to support predictability.
-- **Forgiving input:** Extend touch hitboxes **20–30%** past visible edges; ignore resting palm or edge contact.
+- **Spatial consistency:** Fixed layouts and screen coordinates across sessions.
+- **Forgiving input:** Targets accept presses up to 25% of their size beyond their visible edges. A press always goes to the target it touches, or else to the nearest target in reach. Resting palms and edge contact are ignored unless whole-hand presses are allowed.
 - **Exit without shame:** If interaction stops, dim gently into a breathing idle state rather than flashing prompts.
-- **Local-first play summaries:** Track *time-on-task*, *most-used input zone*, and *preferred sensory preset* so parents can spot triggers—never gamify streaks or leaderboards.
+- **Local-first play summaries:** Track *time on task*, *most-used input zone*, and *preferred sensory preset* so parents can spot triggers. No streaks, leaderboards, accounts, or cloud sync.
 
-## Game Selection Screen (Hub) Specification
+## 2. Hub
 
-- **Fixed 2x2 or 1x4 Tile Grid (No Scroll):** Keep 3–4 games visible at once with generous spacing and zero parallax or bouncing badges. Every game occupies the same coordinates every session.
-- **Dual-Mode Visual Cards:** Pair each high-contrast icon with a short, calm 1-frame animation on focus; never loop auto-play audio across tiles at once.
-- **Single-Tap vs. Hold-to-Launch:** Provide a **Profile** setting to choose *Instant Tap* or *Dwell/Press* (to reduce accidental launches).
-- **Audio Restraint:** Speak only the selected game's name once on tap; mute background music on the hub by default.
+- **Fixed grid, no scroll:** All six games are visible at once in a 3 × 2 grid (2 × 3 on narrow portrait screens). Every game keeps the same cell in every session and build.
+- **Cards:** Each tile pairs a scene illustration with a title. Focus plays one short, calm animation. Tiles never auto-play audio.
+- **Launch mode:** *Instant tap*, or a ⅓, ⅔ or 1 second hold to reduce accidental launches.
+- **Audio restraint:** Speak only the selected game's name once on launch. No hub music.
 
-## Game Concepts (Ages 2–3)
+## 3. Games
 
-| Game Concept | Primary Domain | Core Mechanic | Accessibility & Sensory Controls |
+| Game | Domain | Core mechanic | Settings |
 | :--- | :--- | :--- | :--- |
-| **Rain & Puddles** | Cause-and-effect & sensory regulation | Tap or drag anywhere to drop rain, ripple water, or open umbrellas; supports multi-touch clusters. | Toggle rain density, pitch-mapped chimes vs. muted haptics, dark/twilight palette. |
-| **Peek-a-Boo Barn** | Object permanence & anticipation | Hold or tap a barn door to nudge it open; animals appear with slow, predictable motion. | Option for *auto-open on dwell*, adjustable audio volume, real photos vs. flat vectors. |
-| **Big Shape Nest** | Motor planning & spatial matching | Drag a large shape toward a matching outline; magnetic snap pulls it in from generous distance. | Disable rotation, allow *tap-to-place* fallback, high-contrast outlines. |
-| **Sound Garden** | Auditory discrimination & turn-taking | Touching flowers or drums triggers distinct instruments; a gentle glow invites a second tap (adult or peer). | Voice-over labels, visual pulse cues, single-instrument lock. |
-| **Snack Time Helper** | Imitation & routine sequencing | Feed 1–2 characters one item at a time (apple, cup, spoon) with clear chewing/sipping feedback. | Slowed animation speed, no hunger countdowns, customizable food sets for familiarity. |
+| **Rain & Puddles** | Cause and effect, sensory regulation | Tap or drag anywhere to make ripples; supports several fingers at once. The umbrella button opens and closes the umbrella. | Rain density; chimes or haptics; twilight palette by default. |
+| **Peek-a-Boo Barn** | Object permanence, anticipation | Tap the barn door to open it; animals appear with slow, predictable motion and a spoken greeting. | Open on a hold. |
+| **Big Shape Nest** | Hand–eye coordination, spatial matching | Tap a shape, then its nest, and the shape glides in. Dragging also works: a shape dropped partly over its nest snaps in. | Shape rotation (off by default). |
+| **Sound Garden** | Auditory discrimination, turn-taking | Tap an instrument to hear it. Afterwards the next instrument glows softly to invite another player's turn. | Spoken names, visual pulse, turn glow, single instrument. |
+| **Snack Time Helper** | Imitation, routine sequencing | Feed one or two friends one item at a time (apple, cup, spoon, …) with chewing or sipping feedback. With one friend, a snack tap feeds directly. | Pace, number of friends, food set. |
+| **Find It** | Receptive vocabulary | The game names one item ("Find the cow!") and shows 2 or 4 large pictures. A correct tap chimes and moves on. A wrong tap repeats the prompt; after two misses the answer glows. | Category: animals, colors, shapes, or colored shapes; 2 or 4 choices. |
 
+Shared play settings: palette (game default, daylight, twilight), motion (gentle, less, still), high-contrast outlines, animal pictures (drawings or photos), sound style, voice style, volume, and keeping the same shapes and instruments on restart.
 
-Here is your updated specification with a modular architecture, repository folder layout, reusable core module contracts, and build/registration rules so games stay thin and easy to maintain.
+## 4. Input
 
-# Toddler Game Hub & Concepts Specification (Ages 2–3)
+- **Near-miss routing:** `core-input` sends a press that misses every control to the nearest registered target within 25% of its size.
+- **Palm and edge rejection:** Touches wider than 44 px, or within 10 px of the screen edge, are ignored. *Accept whole-hand presses* turns off the width check.
+- **Tap movement:** A tap is cancelled if the finger travels past a per-target limit. *Generous* raises the limit to at least 56 px and keeps the press when the finger slides off the target.
+- **Repeat-tap guard:** Optionally ignore a second activation of the same target within ½, 1 or 2 seconds.
+- **Keyboard and switches:** Tab, arrow keys, Space and Enter reach every target. *Switch scanning* steps a highlight through the current hub or game targets (slow 2.5 s, steady 1.5 s); Space or Enter chooses. Scanning pauses after three quiet passes and restarts on any key or press.
 
-## 1. Game Selection Screen (Hub)
+## 5. Modules
 
-Design the launcher as a calm, spatial hub that minimizes cognitive overload and accidental taps.
+Shared core modules own cross-cutting behavior; game modules supply assets, config, and mechanics.
 
-### Layout & Visual Design
-* **Fixed Grid (No Scroll):** Present 3–4 games in a fixed **2x2** or **1x4** tile grid with generous spacing. Avoid scrolling carousels, parallax effects, and bouncing badges.
-* **Spatial Consistency:** Keep every game at the same coordinates across sessions to support predictability.
-* **Dual-Mode Visual Cards:** Pair each tile with a high-contrast icon and a calm, single-cycle focus animation. Avoid looping auto-play audio across multiple tiles simultaneously.
+| Module | Owns | Must not own |
+| :--- | :--- | :--- |
+| `core-input` | Near-miss routing, palm/edge rejection, dwell, repeat guard, keyboard and switch scanning | Game drag physics or win conditions |
+| `core-audio` | One-shot speech, Playful clips with device-voice fallback, polyphony cap, haptics, mute | Game music or scripts |
+| `core-theme` | Palettes, motion scale, breathing idle state | Game art |
+| `core-telemetry` | Local session summaries | Cloud sync, streaks |
+| `core-profile` | Profile defaults, validation, persistence, migrations | Settings layout |
+| `core-shell` | Hub grid, game registry, lifecycle host, settings dialog | Individual game rules |
+| `core-assets` | Assets used by more than one game: the catalog (animals, colors, shapes, instruments, foods, spoken phrases), animal drawings and photos, shape drawings, icons, voice clips | Assets used by only one game |
 
-### Input & Controls
-* **Single-Tap vs. Hold-to-Launch:** Provide a **Profile** setting to switch between:
-  * *Instant Tap*
-  * *300ms Dwell/Press* (reduces accidental launches)
-* **Audio Restraint:** Speak only the selected game's name once on tap. Mute background music on the hub by default.
+Assets used by only one game (scene art, instrument sounds, food drawings) stay in that game's folder.
 
----
+## 6. Game Module Contract
 
-## 2. Game Concepts (Ages 2–3)
+Each game folder has a `manifest.json` and an `index.js`.
 
-Design mechanics to be low-floor, forgiving, and reversible—with no timers, no "game over" screens, and no negative error states.
-
-| Game Concept | Primary Domain | Core Mechanic | Sensory & Accessibility Controls |
-| :--- | :--- | :--- | :--- |
-| **Rain & Puddles** | Cause-and-effect & sensory regulation | Tap or drag anywhere to drop rain, ripple water, or open umbrellas; support multi-touch clusters. | Toggle rain density, pitch-mapped chimes vs. muted haptics, dark/twilight palette. |
-| **Peek-a-Boo Barn** | Object permanence & anticipation | Hold or tap a barn door to nudge it open; animals appear with slow, predictable motion. | Option for *auto-open on dwell*, adjustable audio volume, real photos vs. flat vectors. |
-| **Big Shape Nest** | Motor planning & spatial matching | Drag a large shape toward a matching outline; magnetic snap pulls it in from a generous distance. | Disable rotation, allow *tap-to-place* fallback, high-contrast outlines. |
-| **Sound Garden** | Auditory discrimination & turn-taking | Touching flowers or drums triggers distinct instruments; a gentle glow invites a second tap (adult or peer). | Voice-over labels, visual pulse cues, single-instrument lock. |
-| **Snack Time Helper** | Imitation & routine sequencing | Feed 1–2 characters one item at a time (apple, cup, spoon) with clear chewing/sipping feedback. | Slowed animation speed, no hunger countdowns, customizable food sets for dietary familiarity. |
-
----
-
-## 3. Research & UX Guardrails
-
-* **Forgiving Hit Targets:** Extend touch hitboxes **20–30%** beyond visible edges and ignore palm/edge resting contact.
-* **Exit Without Shame:** If interaction stops, dim gently into a breathing idle state rather than flashing prompts.
-* **Local-First Play Summaries:** Track *time-on-task*, *most-used input zone*, and *preferred sensory preset* to help parents spot triggers. Avoid gamified streaks.
-
----
-
-## 4. Modular Architecture & Folder Layout
-
-Keep builds predictable by isolating **shared core modules** from **thin game modules**. A game should supply assets, config, and mechanics—not reimplement input filtering, audio restraint, or local telemetry.
-
-```text
-app/
-├── docs/
-│   ├── spec.md                         # This specification
-│   └── game-module-checklist.md        # PR/build verification for new games
-├── packages/
-│   ├── core-input/                     # Hitbox padding, palm rejection, dwell, switch adapter
-│   ├── core-audio/                     # TTS queue, single-shot naming, haptics, mute policy
-│   ├── core-theme/                     # Calm palettes, twilight mode, breathing idle states
-│   ├── core-telemetry/                 # Local-first session summaries & zone heatmaps
-│   ├── core-profile/                   # Profile schema, storage, migrations
-│   └── core-shell/                     # Fixed 2x2 / 1x4 hub grid, game registry, lifecycle host
-└── games/
-    ├── rain-and-puddles/               # Manifest, assets, mechanics, game-specific presets
-    ├── peek-a-boo-barn/
-    ├── big-shape-nest/
-    ├── sound-garden/
-    └── snack-time-helper/
-
-
-
-5. Reusable Core Modules
-Module
-Owns
-Must NOT Own
-Key Exports / Contracts
-core-input
-+20–30% hitbox expansion, palm/edge rejection, instant_tap vs dwell_300ms, external switch mapping.
-Game-specific drag/snap physics or win conditions.
-InputSurface, useForgivingHitbox(), SwitchAdapter
-core-audio
-Hub default mute, one-shot TTS on select, polyphony caps, haptic fallback.
-Game-specific music loops or narrative scripts.
-AudioEngine, speakOnce(), triggerHaptic()
-core-theme
-High-contrast tokens, twilight/dark overrides, motion-reduced breathing idle wrapper.
-Game art assets or level layouts.
-ThemeProvider, IdleBreathingSurface
-core-telemetry
-Local append/aggregate storage for time_on_task_ms, input_heatmap_zones, active_sensory_preset.
-Cloud sync, accounts, streak counters.
-TelemetryRecorder, SessionSummary
-core-profile
-Validation, defaults, and persistence for Profile.
-UI layout of settings modals.
-ProfileStore, Profile
-core-shell
-Coordinate-locked 2x2 / 1x4 launcher, manifest validation, mount/unmount & idle hooks.
-Individual game rules.
-HubShell, GameManifest, registerGames()
-
-6. Game Module Contract & Build Workflow
-Game Manifest (games/<id>/manifest.json)
-Every game registers a static slot so coordinates stay fixed across releases:
+```json
 {
   "id": "rain-and-puddles",
   "title": "Rain & Puddles",
-  "hubSlot": { "grid": "2x2", "index": 0 },
+  "art": "rain",
+  "description": "Make little splashes",
+  "prompt": "Tap or drag to make ripples.",
+  "hubSlot": { "index": 0 },
   "supportedInput": ["tap", "drag", "multi_touch"],
-  "defaultSensoryPreset": {
-    "palette": "twilight",
-    "audioMode": "chimes_or_haptics",
-    "animationScale": 1.0
-  }
+  "defaultSensoryPreset": { "palette": "twilight" }
 }
+```
 
+- `index.js` exports `game` with `mount(container, ctx)`, `setSensoryPreset(preset)`, `onIdle(level)`, and `unmount()`, and exports the hub scene markup as `card`.
+- `ctx` provides `audio`, `input(event)` for play summaries, the starting `preset`, `signal`, and `later(callback, delay)`.
+- The registry rejects invalid manifests, duplicate IDs or slots, and incomplete lifecycles.
 
-Build & Release Rules
-Core-First Changes: Fix input, audio, or storage bugs in packages/core-* once rather than patching inside games/*.
-Slot Stability: Never reuse a retired hubSlot.index for a different game without an explicit migration notice.
-Feature Flags / Partial Builds: Ship with a build-time game allowlist (e.g., ENABLED_GAMES=rain-and-puddles,sound-garden) so QA or pilots can build subsets without editing core-shell.
-Contract Checks: Every game must implement mount(container, ctx), setSensoryPreset(preset), onIdle(level), and unmount().
-7. Technical & Design Specifications
-Profile Schema (Local):
-launch_mode: "instant_tap" | "dwell_300ms"
-hub_music_enabled: false (default)
-tts_on_select: true
-Input Handling:
-Hitbox padding: +20% to +30% on interactive tiles and targets.
-Palm/edge rejection filter for resting contacts.
-Optional external switch / dwell adapter layer.
-State & Telemetry:
-Persist session summaries locally (time_on_task_ms, input_heatmap_zones, active_sensory_preset).
+## 7. Build and Release Rules
 
-No mandatory cloud sync or streak counters.
+- **Core-first changes:** Fix input, audio, or storage bugs in `packages/core-*` once rather than patching inside games.
+- **Slot stability:** Never reuse a retired `hubSlot.index` for a different game without an explicit migration notice.
+- **Partial builds:** `ENABLED_GAMES=rain-and-puddles,sound-garden npm run build` packages a subset; enabled games keep their cells.
+
+## 8. Profile (Local)
+
+| Field | Values (default first) |
+| :--- | :--- |
+| `launch_mode` | `instant_tap`, `dwell_300ms`, `dwell_600ms`, `dwell_1000ms` |
+| `largeTouches` | `false`, `true` |
+| `touchTolerance` | `standard`, `relaxed` |
+| `repeatGuard` | `0`, `500`, `1000`, `2000` (ms) |
+| `scanning` | `off`, `slow`, `steady` |
+| `keepItems` | `false`, `true` |
+| `tts_on_select` | `true`, `false` |
+| `hub_music_enabled` | `false` |
+| `animalArt` | `illustrations`, `photos` |
+
+Game-specific fields and their defaults are defined in `app/packages/core-profile/index.js`. Session summaries persist `time_on_task_ms`, `input_heatmap_zones`, and `active_sensory_preset` for the last 100 sessions.
