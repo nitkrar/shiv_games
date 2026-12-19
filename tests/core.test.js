@@ -128,3 +128,27 @@ test('round dealer repeats the last set only when asked', async () => {
     assert.ok(next.some((item) => !previous.includes(item)))
   }
 })
+
+test('every spoken line has a bundled Playful clip', async () => {
+  const { access } = await import('node:fs/promises')
+  const { catalog, voiceClip } = await import('../app/packages/core-assets/index.js')
+  const { categories, makeRound, promptFor } = await import('../app/games/find-it/round.js')
+  const lines = [
+    ...games.map(({ manifest }) => manifest.title),
+    ...catalog.animals.map(({ label }) => `Hello, ${label.toLowerCase()}!`),
+    ...catalog.instruments.map(({ label }) => label),
+    catalog.phrases.found,
+  ]
+  for (const category of categories) {
+    const seen = new Set()
+    for (let seed = 1; seen.size < 200 && seed < 4000; seed++) {
+      for (const item of makeRound({ category, count: 4, random: seeded(seed) }).choices) seen.add(promptFor(category, item))
+    }
+    lines.push(...seen)
+  }
+  for (const line of lines) {
+    const clip = voiceClip(line)
+    assert.ok(clip, `no clip for "${line}"`)
+    await access(new URL(clip))
+  }
+})
