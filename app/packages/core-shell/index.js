@@ -133,7 +133,7 @@ export class HubShell {
       if (level) this.telemetry.pause()
       else if (!document.hidden && !this.dialog) this.telemetry.resume()
     }, signal)
-    game.mount(this.stage, { audio: this.audio, preset, input: (event) => {
+    game.mount(this.stage, { audio: this.audio, preset, update: (change) => this.updateProfile(change), input: (event) => {
       idle.activity()
       this.telemetry.record(event, this.stage.getBoundingClientRect())
     } })
@@ -144,6 +144,18 @@ export class HubShell {
     }
   }
 
+  updateProfile(change) {
+    const next = this.profile.update(change)
+    configureInput(next)
+    if ('scanning' in change) this.scan?.schedule()
+    const preset = this.preset()
+    if (preset.muted || !preset.volume || 'soundStyle' in change || 'voiceStyle' in change) this.audio.stop()
+    applyTheme(this.root, preset)
+    this.current?.game.setSensoryPreset(preset)
+    this.telemetry.update(preset)
+    return next
+  }
+
   openSettings() {
     if (this.dialog) return
     const controls = this.root.querySelector('.controls-button')
@@ -152,17 +164,7 @@ export class HubShell {
       entries: this.entries,
       profile: this.profile,
       telemetry: this.telemetry,
-      update: (change) => {
-        const next = this.profile.update(change)
-        configureInput(next)
-        if ('scanning' in change) this.scan?.schedule()
-        const preset = this.preset()
-        if (preset.muted || !preset.volume || 'soundStyle' in change || 'voiceStyle' in change) this.audio.stop()
-        applyTheme(this.root, preset)
-        this.current?.game.setSensoryPreset(preset)
-        this.telemetry.update(preset)
-        return next
-      },
+      update: (change) => this.updateProfile(change),
       exit: this.current ? () => this.exit() : undefined,
     })
     this.root.append(dialog)

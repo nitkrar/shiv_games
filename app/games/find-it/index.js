@@ -6,6 +6,22 @@ import { label, makeRound } from './round.js'
 
 export { card }
 
+const color = (id) => catalog.colors.find((item) => item.id === id)
+const shape = (id) => catalog.shapes.find((item) => item.id === id)
+const tinted = (path, { fill, side }) => shapeSvg({ path }, { fill, side })
+
+const categoryOptions = [
+  ['animals', 'Animals', animalPortrait('cow')],
+  ['colors', 'Colors', tinted(blobPath, color('red'))],
+  ['shapes', 'Shapes', tinted(shape('triangle').path, color('blue'))],
+  ['colored_shapes', 'Colors + shapes', tinted(shape('star').path, color('yellow'))],
+]
+const countIcon = (count) => `<svg viewBox="0 0 24 24" aria-hidden="true">${(count === '2' ? [[3, 7], [13, 7]] : [[3, 3], [13, 3], [3, 13], [13, 13]])
+  .map(([x, y]) => `<rect x="${x}" y="${y}" width="8" height="${count === '2' ? 10 : 8}" rx="2" fill="currentColor"/>`).join('')}</svg>`
+
+// Picker buttons stay out of switch scanning so a scan pass reaches the choices quickly.
+const option = (name, value, text, art) => `<button class="find-option" type="button" data-switch data-no-scan data-name="${name}" data-value="${value}" aria-pressed="false">${art}<span class="find-option-label">${text}</span></button>`
+
 function choiceArt(item, preset, shapeColor) {
   if (item.animal) return preset.animalArt === 'photos' ? `<img alt="" src="${animalPhoto(item.animal.id)}">` : animalPortrait(item.animal.id)
   if (item.shape) {
@@ -17,6 +33,10 @@ function choiceArt(item, preset, shapeColor) {
 
 export const game = defineActivity((stage, ctx) => {
   stage.innerHTML = `<div class="find-play">
+    <div class="find-options">
+      <div class="find-group" role="group" aria-label="What to find">${categoryOptions.map(([value, text, art]) => option('findCategory', value, text, art)).join('')}</div>
+      <div class="find-group" role="group" aria-label="Choices shown">${['2', '4'].map((value) => option('findChoices', value, `${value} choices`, countIcon(value))).join('')}</div>
+    </div>
     <button class="find-prompt" data-switch type="button"><span class="find-speaker" aria-hidden="true">${icon('speaker')}</span><span class="find-text" aria-live="polite"></span></button>
     <div class="find-choices"></div></div>`
   const promptButton = forgivingHitbox(stage.querySelector('.find-prompt'))
@@ -78,6 +98,13 @@ export const game = defineActivity((stage, ctx) => {
     }
   }
 
+  for (const button of stage.querySelectorAll('.find-option')) {
+    bindActivation(button, (event) => {
+      ctx.input(event)
+      if (preset[button.dataset.name] !== button.dataset.value) ctx.update({ [button.dataset.name]: button.dataset.value })
+    }, { signal: ctx.signal })
+  }
+
   bindActivation(promptButton, (event) => {
     ctx.input(event)
     say()
@@ -86,6 +113,7 @@ export const game = defineActivity((stage, ctx) => {
   return { preset(value) {
     const changed = !preset || ['findCategory', 'findChoices', 'animalArt'].some((key) => value[key] !== preset[key])
     preset = value
+    for (const button of stage.querySelectorAll('.find-option')) button.setAttribute('aria-pressed', value[button.dataset.name] === button.dataset.value)
     if (changed) next()
   } }
 })

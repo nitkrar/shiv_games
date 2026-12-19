@@ -25,10 +25,6 @@ const gameSettings = {
     select('snackCharacters', 'Friends', [['one', 'One'], ['two', 'Two']]),
     `<fieldset class="food-options"><legend>Foods</legend>${foods.map((food) => `<label><input type="checkbox" name="snackFoods" value="${food}"> ${food}</label>`).join('')}</fieldset>`,
   ],
-  'find-it': [
-    select('findCategory', 'Find', [['animals', 'Animals'], ['colors', 'Colors'], ['shapes', 'Shapes'], ['colored_shapes', 'Colored shapes']]),
-    select('findChoices', 'Choices shown', [['2', '2'], ['4', '4']]),
-  ],
 }
 
 function summarize(summaries) {
@@ -89,7 +85,7 @@ export function settingsDialog({ entries, profile, telemetry, update, exit }) {
       ${select('scanning', 'Switch scanning', [['off', 'Off'], ['slow', 'Slow'], ['steady', 'Steady']])}
     </section>
     <section id="panel-game" role="tabpanel" aria-labelledby="tab-game" class="settings-panel" hidden>
-      ${entries.map(({ manifest }) => `<details${entries.length === 1 ? ' open' : ''}><summary>${manifest.title}</summary>${gameSettings[manifest.id]?.join('') ?? ''}</details>`).join('')}
+      ${entries.filter(({ manifest }) => gameSettings[manifest.id]).map(({ manifest }) => `<details${entries.length === 1 ? ' open' : ''}><summary>${manifest.title}</summary>${gameSettings[manifest.id]?.join('') ?? ''}</details>`).join('')}
     </section>
     <section id="panel-summary" role="tabpanel" aria-labelledby="tab-summary" class="settings-panel" hidden></section>
     <footer class="dialog-footer">${exit ? `<button class="quiet-button" data-exit>${icon('home')} Return to games</button>` : ''}

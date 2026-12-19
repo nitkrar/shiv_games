@@ -216,7 +216,7 @@ export class ScanCycle {
   step() {
     if (document.querySelector('dialog[open]')) return this.schedule()
     const targets = [...(this.scope.matches('[data-switch]') ? [this.scope] : []), ...this.scope.querySelectorAll('[data-switch]')]
-      .filter((target) => !target.disabled && target.getClientRects().length && getComputedStyle(target).visibility !== 'hidden')
+      .filter((target) => !target.disabled && !target.hasAttribute('data-no-scan') && target.getClientRects().length && getComputedStyle(target).visibility !== 'hidden')
     if (!targets.length) return this.schedule()
     this.current?.classList.remove('is-scanned')
     if (++this.quiet > targets.length * 3) return

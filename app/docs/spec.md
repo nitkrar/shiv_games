@@ -26,7 +26,7 @@ Calm, predictable digital play for 24–36-month-old children.
 | **Big Shape Nest** | Hand–eye coordination, spatial matching | Tap a shape, then its nest, and the shape glides in. Dragging also works: a shape dropped partly over its nest snaps in. | Shape rotation (off by default). |
 | **Sound Garden** | Auditory discrimination, turn-taking | Tap an instrument to hear it. Afterwards the next instrument glows softly to invite another player's turn. | Spoken names, visual pulse, turn glow, single instrument. |
 | **Snack Time Helper** | Imitation, routine sequencing | Feed one or two friends one item at a time (apple, cup, spoon, …) with chewing or sipping feedback. With one friend, a snack tap feeds directly. | Pace, number of friends, food set. |
-| **Find It** | Receptive vocabulary | The game names one item ("Find the cow!") and shows 2 or 4 large pictures. A correct tap chimes and moves on. A wrong tap repeats the prompt; after two misses the answer glows. | Category: animals, colors, shapes, or colored shapes; 2 or 4 choices. |
+| **Find It** | Receptive vocabulary | The game names one item ("Find the cow!") and shows 2 or 4 large pictures. A correct tap chimes and moves on. A wrong tap repeats the prompt; after two misses the answer glows. | On the game page: what to find (animals, colors, shapes, or colors + shapes) and 2 or 4 choices. These buttons are skipped by switch scanning. |
 
 Shared play settings: palette (game default, daylight, twilight), motion (gentle, less, still), high-contrast outlines, animal pictures (drawings or photos), sound style, voice style, volume, and keeping the same shapes and instruments on restart.
 
@@ -36,7 +36,7 @@ Shared play settings: palette (game default, daylight, twilight), motion (gentle
 - **Palm and edge rejection:** Touches wider than 44 px, or within 10 px of the screen edge, are ignored. *Accept whole-hand presses* turns off the width check.
 - **Tap movement:** A tap is cancelled if the finger travels past a per-target limit. *Generous* raises the limit to at least 56 px and keeps the press when the finger slides off the target.
 - **Repeat-tap guard:** Optionally ignore a second activation of the same target within ½, 1 or 2 seconds.
-- **Keyboard and switches:** Tab, arrow keys, Space and Enter reach every target. *Switch scanning* steps a highlight through the current hub or game targets (slow 2.5 s, steady 1.5 s); Space or Enter chooses. Scanning pauses after three quiet passes and restarts on any key or press.
+- **Keyboard and switches:** Tab, arrow keys, Space and Enter reach every target. *Switch scanning* steps a highlight through the current hub or game targets (except those marked `data-no-scan`) (slow 2.5 s, steady 1.5 s); Space or Enter chooses. Scanning pauses after three quiet passes and restarts on any key or press.
 
 ## 5. Modules
 
@@ -72,7 +72,7 @@ Each game folder has a `manifest.json` and an `index.js`.
 ```
 
 - `index.js` exports `game` with `mount(container, ctx)`, `setSensoryPreset(preset)`, `onIdle(level)`, and `unmount()`, and exports the hub scene markup as `card`.
-- `ctx` provides `audio`, `input(event)` for play summaries, the starting `preset`, `signal`, and `later(callback, delay)`.
+- `ctx` provides `audio`, `input(event)` for play summaries, the starting `preset`, `update(change)` to save profile fields from inside a game, `signal`, and `later(callback, delay)`.
 - The registry rejects invalid manifests, duplicate IDs or slots, and incomplete lifecycles.
 
 ## 7. Build and Release Rules

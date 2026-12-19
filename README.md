@@ -20,7 +20,7 @@ Peek-a-Boo Barn cycles through 12 animals. **Play → Animal pictures** switches
 
 Sound Garden deals three instruments from a set of seven the same way. The instrument pictures match the sampled sounds. Choose a single instrument in **Games** to show one large play button. After each play, the next instrument glows softly for a few seconds to invite another player's turn; turn this off with **Glow to invite a turn**.
 
-Find It names one item and shows 2 or 4 large pictures. The child taps the one they hear. Choose the category (animals, colors, shapes or colored shapes) and the number of choices in **Games**. A wrong pick repeats the prompt with no error signal; after two wrong picks, the right picture glows. Tap the prompt to hear it again. A correct pick plays a chime and moves to a new item.
+Find It names one item and shows 2 or 4 large pictures. The child taps the one they hear. Buttons along the top of the game choose what to find (animals, colors, shapes, or colors + shapes) and whether to show 2 or 4 choices. The choice is remembered. A wrong pick repeats the prompt with no error signal; after two wrong picks, the right picture glows. Tap the prompt to hear it again. A correct pick plays a chime and moves to a new item.
 
 In Snack Time Helper, tap a large snack card and then a friend. With one friend, tapping a snack feeds them straight away. The tray can show up to six foods and wraps to two rows on narrow screens with room for both rows.
 
