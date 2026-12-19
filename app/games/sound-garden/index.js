@@ -15,7 +15,25 @@ export const game = defineActivity((stage, ctx) => {
   const round = dealInstruments()
   let preset
   let events
+  let invite = []
   ctx.signal.addEventListener('abort', () => events?.abort(), { once: true })
+
+  function clearInvite() {
+    invite.forEach(clearTimeout)
+    invite = []
+    tray.querySelectorAll('.is-inviting').forEach((button) => button.classList.remove('is-inviting'))
+  }
+
+  // After a play, gently light the next instrument to invite someone else's turn.
+  function inviteTurn(index) {
+    clearInvite()
+    if (!preset.gardenGlow) return
+    const next = tray.children[(index + 1) % tray.children.length]
+    invite = [
+      ctx.later(() => next.classList.add('is-inviting'), 900),
+      ctx.later(() => next.classList.remove('is-inviting'), 7000),
+    ]
+  }
 
   function displayInstruments(instruments) {
     events?.abort()
@@ -29,6 +47,7 @@ export const game = defineActivity((stage, ctx) => {
         ctx.input(event)
         if (preset.gardenLabels) ctx.audio.speakOnce(label)
         ctx.audio.playSample(new URL(`./assets/${id}-${preset.soundStyle}.wav`, import.meta.url))
+        inviteTurn(index)
         if (!preset.gardenPulse) return
         clearTimeout(removal)
         button.classList.remove('playing')
@@ -42,6 +61,7 @@ export const game = defineActivity((stage, ctx) => {
   return { preset(value) {
     const changed = value.gardenInstrument !== preset?.gardenInstrument
     preset = value
+    if (!value.gardenGlow) clearInvite()
     if (changed) displayInstruments(value.gardenInstrument === 'all' ? round : [value.gardenInstrument])
     if (!value.gardenPulse) tray.querySelectorAll('.playing').forEach((button) => button.classList.remove('playing'))
   } }

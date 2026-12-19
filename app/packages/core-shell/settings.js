@@ -13,10 +13,11 @@ const gameSettings = {
   'peek-a-boo-barn': [
     toggle('barnDwell', 'Open the door on a hold'),
   ],
-  'big-shape-nest': [toggle('tapToPlace', 'Tap to place shapes'), toggle('allowRotation', 'Allow shape rotation')],
+  'big-shape-nest': [toggle('allowRotation', 'Allow shape rotation')],
   'sound-garden': [
     toggle('gardenLabels', 'Speak instrument names'),
     toggle('gardenPulse', 'Visual pulse cues'),
+    toggle('gardenGlow', 'Glow to invite a turn'),
     select('gardenInstrument', 'Instruments', [['all', 'Random mix'], ...Object.entries(gardenInstruments).map(([id, label]) => [id, `${label} only`])]),
   ],
   'snack-time-helper': [
