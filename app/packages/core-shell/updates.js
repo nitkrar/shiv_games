@@ -3,10 +3,11 @@ const checkEvery = 30 * 60 * 1000
 // Keeps the installed app on the latest build. A new build downloads in the background
 // and only takes over when isIdle() says no game is in progress.
 export class AppUpdates {
-  constructor({ isIdle, serviceWorker = globalThis.navigator?.serviceWorker, reload = () => location.reload() }) {
+  constructor({ isIdle, serviceWorker = globalThis.navigator?.serviceWorker, reload = () => location.reload(), online = () => globalThis.navigator?.onLine !== false }) {
     this.isIdle = isIdle
     this.serviceWorker = serviceWorker
     this.reload = reload
+    this.online = online
   }
 
   async start({ url = './sw.js', enabled = true } = {}) {
@@ -35,14 +36,17 @@ export class AppUpdates {
     return Boolean(this.registration?.waiting && this.serviceWorker?.controller)
   }
 
+  // Offline or unreachable servers are ignored; the installed build keeps running.
   check() {
+    if (!this.online()) return Promise.resolve()
     return this.registration?.update().catch(() => {})
   }
 
-  watch({ signal, document: doc = globalThis.document } = {}) {
+  watch({ signal, document: doc = globalThis.document, window: win = globalThis.window } = {}) {
     doc?.addEventListener('visibilitychange', () => {
       if (!doc.hidden) this.check()
     }, { signal })
+    win?.addEventListener('online', () => this.check(), { signal })
     const timer = setInterval(() => this.check(), checkEvery)
     signal?.addEventListener('abort', () => clearInterval(timer), { once: true })
   }
@@ -66,6 +70,7 @@ export class AppUpdates {
   // Explicit check from Controls: download now and switch over as soon as it is installed.
   async checkNow() {
     if (!this.registration) return 'unavailable'
+    if (!this.online()) return 'offline'
     try {
       await this.registration.update()
     } catch {

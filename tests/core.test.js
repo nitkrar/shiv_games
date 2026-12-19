@@ -153,37 +153,136 @@ test('every spoken line has a bundled Playful clip', async () => {
   }
 })
 
-test('build lists every built file for offline caching under a content-derived version', async (t) => {
+async function buildInto(dir) {
   const { execFile } = await import('node:child_process')
-  const { mkdtemp, rm } = await import('node:fs/promises')
-  const { tmpdir } = await import('node:os')
-  const { join } = await import('node:path')
   const { ENABLED_GAMES, ...env } = process.env
   const script = new URL('../scripts/build.mjs', import.meta.url).pathname
-  const run = (dir) => new Promise((resolve, reject) => execFile(process.execPath, [script], { env: { ...env, BUILD_DIR: dir } }, (error) => error ? reject(error) : resolve()))
-  const temp = await mkdtemp(join(tmpdir(), 'playroom-build-'))
-  t.after(() => rm(temp, { recursive: true, force: true }))
-  const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
-  const read = async (dir) => {
-    const worker = await readFile(join(dir, 'sw.js'), 'utf8')
-    return {
-      cacheVersion: JSON.parse(worker.match(/const VERSION = (.+)/)[1]),
-      files: JSON.parse(worker.match(/const FILES = (.+)/)[1]),
-      versionModule: await readFile(join(dir, 'app/version.js'), 'utf8'),
-    }
+  await new Promise((resolve, reject) => execFile(process.execPath, [script], { env: { ...env, BUILD_DIR: dir } }, (error) => error ? reject(error) : resolve()))
+  const worker = await readFile(`${dir}/sw.js`, 'utf8')
+  return {
+    worker,
+    cacheVersion: JSON.parse(worker.match(/const VERSION = (.+)/)[1]),
+    files: JSON.parse(worker.slice(worker.indexOf('const FILES = ') + 14, worker.indexOf('\nconst PREFIX'))),
+    versionModule: await readFile(`${dir}/app/version.js`, 'utf8'),
   }
-  await run(join(temp, 'a'))
-  await run(join(temp, 'b'))
-  const first = await read(join(temp, 'a'))
-  const second = await read(join(temp, 'b'))
+}
+
+async function tempDir(t) {
+  const { mkdtemp, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const dir = await mkdtemp(`${tmpdir()}/playroom-build-`)
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  return dir
+}
+
+const sha16 = async (bytes) => (await import('node:crypto')).createHash('sha256').update(bytes).digest('hex').slice(0, 16)
+
+test('build fingerprints every built file under a content-derived version', async (t) => {
+  const { join } = await import('node:path')
+  const temp = await tempDir(t)
+  const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+  const first = await buildInto(join(temp, 'a'))
+  const second = await buildInto(join(temp, 'b'))
   const build = first.versionModule.match(/build = "(.+)"/)[1]
   assert.equal(first.cacheVersion, `${version}-${build}`)
   assert.match(first.versionModule, new RegExp(`version = "${version.replaceAll('.', '\\.')}"`))
   assert.equal(second.cacheVersion, first.cacheVersion)
-  const onDisk = (await readdir(join(temp, 'a'), { recursive: true, withFileTypes: true }))
+  const root = join(temp, 'a')
+  const onDisk = (await readdir(root, { recursive: true, withFileTypes: true }))
     .filter((item) => item.isFile() && !item.name.endsWith('.txt') && item.name !== 'sw.js')
-    .map((item) => './' + join(item.parentPath, item.name).slice(join(temp, 'a').length + 1).split('\\').join('/'))
-  assert.deepEqual([...first.files].filter((file) => file !== './').sort(), onDisk.sort())
+    .map((item) => './' + join(item.parentPath, item.name).slice(root.length + 1).split('\\').join('/'))
+  assert.deepEqual(Object.keys(first.files).filter((file) => file !== './').sort(), onDisk.sort())
+  for (const file of onDisk) assert.equal(first.files[file], await sha16(await readFile(join(root, file))), file)
+  assert.equal(first.files['./'], first.files['./index.html'])
+})
+
+// Runs a built sw.js against an in-memory Cache Storage and a fake server.
+async function runWorker(source, { caches, serve }) {
+  const vm = await import('node:vm')
+  const base = 'https://app.test/'
+  const listeners = {}
+  const fetched = []
+  const context = {
+    self: { addEventListener: (type, listener) => { listeners[type] = listener }, skipWaiting() {}, clients: { claim: async () => {} } },
+    location: new URL(base),
+    caches,
+    crypto: globalThis.crypto,
+    Response,
+    Request: class extends Request { constructor(url, init) { super(new URL(url, base), init) } },
+    fetch: async (request) => {
+      const path = new URL(request.url).pathname
+      fetched.push(path)
+      const body = await serve(path)
+      return body ? new Response(body, { headers: { 'Content-Type': 'application/octet-stream' } }) : new Response('missing', { status: 404 })
+    },
+    URL,
+  }
+  vm.runInNewContext(source, context)
+  let pending
+  listeners.install({ waitUntil: (promise) => { pending = promise } })
+  await pending
+  return fetched
+}
+
+function memoryCaches() {
+  const base = 'https://app.test/'
+  const store = new Map()
+  const key = (request) => new URL(typeof request === 'string' ? request : request.url, base).href
+  return {
+    store,
+    async open(name) {
+      if (!store.has(name)) store.set(name, new Map())
+      const entries = store.get(name)
+      return {
+        match: async (request) => entries.get(key(request))?.clone(),
+        put: async (request, response) => { entries.set(key(request), response.clone()) },
+      }
+    },
+    keys: async () => [...store.keys()],
+    delete: async (name) => store.delete(name),
+  }
+}
+
+test('an update downloads only changed files and copies the rest', async (t) => {
+  const { join } = await import('node:path')
+  const temp = await tempDir(t)
+  const dir = join(temp, 'site')
+  const built = await buildInto(dir)
+  const caches = memoryCaches()
+  const serveFrom = (overrides = {}) => async (path) => overrides[path] ?? readFile(join(dir, path === '/' ? 'index.html' : path.slice(1))).catch(() => null)
+
+  const first = await runWorker(built.worker, { caches, serve: serveFrom() })
+  assert.equal(first.length, Object.keys(built.files).length, 'first install downloads every file')
+
+  const changed = './app/games/find-it/round.js'
+  const newBytes = Buffer.from('export const changed = true\n')
+  const files = { ...built.files, [changed]: await sha16(newBytes) }
+  const nextWorker = built.worker
+    .replace(/const VERSION = .+/, 'const VERSION = "next-build"')
+    .replace(/const FILES = [\s\S]+?\nconst PREFIX/, `const FILES = ${JSON.stringify(files)}\nconst PREFIX`)
+  const second = await runWorker(nextWorker, { caches, serve: serveFrom({ '/app/games/find-it/round.js': newBytes }) })
+  assert.deepEqual(second, ['/app/games/find-it/round.js'])
+  const next = caches.store.get('little-playroom-next-build')
+  assert.equal(next.size, Object.keys(files).length + 1, 'every file plus the listing')
+  assert.equal(await next.get('https://app.test/app/games/find-it/round.js').text(), newBytes.toString())
+})
+
+test('an update whose download does not match the build is dropped', async (t) => {
+  const { join } = await import('node:path')
+  const temp = await tempDir(t)
+  const dir = join(temp, 'site')
+  const built = await buildInto(dir)
+  const caches = memoryCaches()
+  const serve = async (path) => readFile(join(dir, path === '/' ? 'index.html' : path.slice(1))).catch(() => null)
+  await runWorker(built.worker, { caches, serve })
+  const current = [...caches.store.keys()]
+
+  const files = { ...built.files, './app/main.js': '0000000000000000' }
+  const nextWorker = built.worker
+    .replace(/const VERSION = .+/, 'const VERSION = "next-build"')
+    .replace(/const FILES = [\s\S]+?\nconst PREFIX/, `const FILES = ${JSON.stringify(files)}\nconst PREFIX`)
+  await assert.rejects(runWorker(nextWorker, { caches, serve }), /does not match/)
+  assert.deepEqual([...caches.store.keys()], current, 'the current build stays and the partial cache is removed')
 })
 
 function fakeServiceWorker({ controller = null, waiting = null, installing = null, update } = {}) {
@@ -259,4 +358,15 @@ test('checking for updates reports offline, current, or applies a new build', as
   next.become('installed')
   assert.equal(await result, 'updating')
   assert.deepEqual(next.messages, ['activate'])
+})
+
+test('update checks are skipped while offline and never reload', async () => {
+  const { AppUpdates } = await import('../app/packages/core-shell/updates.js')
+  let calls = 0
+  const { container } = fakeServiceWorker({ controller: {}, update: async () => { calls++ } })
+  const updates = new AppUpdates({ isIdle: () => true, serviceWorker: container, reload: () => assert.fail('reloaded'), online: () => false })
+  await updates.start()
+  await updates.check()
+  assert.equal(await updates.checkNow(), 'offline')
+  assert.equal(calls, 0)
 })

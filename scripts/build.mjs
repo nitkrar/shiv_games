@@ -42,14 +42,19 @@ const files = (await readdir(pending, { recursive: true, withFileTypes: true }))
   .filter((item) => item.isFile() && !item.name.endsWith('.txt'))
   .map((item) => relative(fileURLToPath(pending), join(item.parentPath, item.name)).split(sep).join('/'))
   .sort()
-const hash = createHash('sha256').update(version)
-for (const file of files) hash.update(file).update(await readFile(new URL(file, pending)))
-const build = hash.digest('hex').slice(0, 10)
-// version.js is listed for caching but left out of the hash, since it contains the hash.
-await writeFile(new URL('app/version.js', pending), `export const version = ${JSON.stringify(version)}\nexport const build = ${JSON.stringify(build)}\n`)
+const fingerprint = (bytes) => createHash('sha256').update(bytes).digest('hex').slice(0, 16)
+const fingerprints = {}
+for (const file of files) fingerprints[`./${file}`] = fingerprint(await readFile(new URL(file, pending)))
+const build = createHash('sha256').update(version).update(JSON.stringify(fingerprints)).digest('hex').slice(0, 10)
+// version.js holds the build id, so it is fingerprinted after the build id is known.
+const versionModule = `export const version = ${JSON.stringify(version)}\nexport const build = ${JSON.stringify(build)}\n`
+await writeFile(new URL('app/version.js', pending), versionModule)
+fingerprints['./app/version.js'] = fingerprint(versionModule)
+fingerprints['./'] = fingerprints['./index.html']
+const listed = Object.fromEntries(Object.entries(fingerprints).sort(([a], [b]) => a.localeCompare(b)))
 const worker = (await readFile(new URL('app/service-worker.js', root), 'utf8'))
   .replace("'__VERSION__'", JSON.stringify(`${version}-${build}`))
-  .replace('__FILES__', JSON.stringify(['./', ...[...files, 'app/version.js'].sort().map((file) => `./${file}`)]))
+  .replace('__FILES__', JSON.stringify(listed, null, 1))
 await writeFile(new URL('sw.js', pending), worker)
 await rm(target, { recursive: true, force: true })
 await rename(pending, target)

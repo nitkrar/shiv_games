@@ -56,13 +56,13 @@ The installed app opens full screen with its own icon and no address bar.
 
 The app version is `version` in `package.json`. Each build also gets a build id: a hash of the version and every built file, so any change to any file produces a new build id. Controls shows both, for example *Version 1.1.0 · build af24e6cba8*.
 
-The build writes `dist/sw.js`, a service worker that lists every file in the build and caches them under a cache named for that version and build. On the first visit over HTTPS it downloads the whole build, so every game, sound, voice clip and photo works offline from then on.
+The build writes `dist/sw.js`, a service worker that lists every file in the build with its SHA-256 fingerprint and caches them under a cache named for that version and build. On the first visit over HTTPS it downloads the whole build (about 10 MB), so every game, sound, voice clip and photo works offline from then on.
 
-- **Automatic updates:** the app checks the server for a new `sw.js` when it opens, when it comes back to the foreground, and every 30 minutes. A new build downloads in the background into its own cache. The download bypasses the browser's HTTP cache, so stale copies can't be saved. If any file fails to download, the update is dropped and the current build stays in use. A finished download switches over only when the home screen is showing with Controls closed, never during a game; the page then reloads once and old caches are deleted.
+- **Automatic updates:** the app checks the server for a new `sw.js` when it opens, when it comes back to the foreground, when the network comes back, and every 30 minutes. No check runs while the device is offline, and a failed check changes nothing; the installed build keeps working. A new build installs in the background into its own cache. Files whose fingerprint matches the installed build are copied from it; only changed files are downloaded, bypassing the browser's HTTP cache. Each downloaded file must match its fingerprint. If any file fails to download or doesn't match (for example, a stale or half-finished deploy), the new cache is deleted and the current build stays in use. A finished download switches over only when the home screen is showing with Controls closed, never during a game; the page then reloads once and old caches are deleted.
 - **Check for updates:** the button in Controls checks now and, if a new build downloads, switches to it right away.
 - **Reset:** opening the app address with `?reset-cache` (for example `https://example.com/?reset-cache`) removes the service worker and every cached file, then reloads from the server. Use it if an installed copy ever seems stuck.
 
-Update checks fetch `sw.js` with `updateViaCache: 'none'`, so hosts need no special cache headers. The preview server sends `Cache-Control: no-cache` for every file.
+Update checks fetch `sw.js` with `updateViaCache: 'none'`, so hosts need no special cache headers. Hosts must serve files byte-for-byte as built; a host that rewrites files (for example, automatic minification) makes every update fail its fingerprint check. The preview server sends `Cache-Control: no-cache` for every file.
 
 The service worker is not registered over plain HTTP (for example, a LAN address) or on `localhost` and `127.0.0.1`, so local rebuilds show up on a normal reload.
 
