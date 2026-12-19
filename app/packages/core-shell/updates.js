@@ -3,9 +3,10 @@ const checkEvery = 30 * 60 * 1000
 // Keeps the installed app on the latest build. A new build downloads in the background
 // and only takes over when isIdle() says no game is in progress.
 export class AppUpdates {
-  constructor({ isIdle, serviceWorker = globalThis.navigator?.serviceWorker, reload = () => location.reload(), online = () => globalThis.navigator?.onLine !== false }) {
+  constructor({ isIdle, serviceWorker = globalThis.navigator?.serviceWorker, cacheStorage = globalThis.caches, reload = () => location.reload(), online = () => globalThis.navigator?.onLine !== false }) {
     this.isIdle = isIdle
     this.serviceWorker = serviceWorker
+    this.cacheStorage = cacheStorage
     this.reload = reload
     this.online = online
   }
@@ -87,9 +88,21 @@ export class AppUpdates {
     this.apply()
     return 'updating'
   }
-}
 
-export async function resetAppCache({ serviceWorker = navigator.serviceWorker, cacheStorage = caches } = {}) {
-  for (const registration of await serviceWorker?.getRegistrations() ?? []) await registration.unregister()
-  for (const key of await cacheStorage.keys()) if (key.startsWith('little-playroom-')) await cacheStorage.delete(key)
+  // Force refresh from Controls: drop every cached file and reload from the server.
+  // Fetching sw.js first proves the server is reachable, so an offline tablet never loses its copy.
+  async forceRefresh() {
+    if (!this.online()) return 'offline'
+    if (this.registration) {
+      try {
+        await this.registration.update()
+      } catch {
+        return 'offline'
+      }
+    }
+    for (const registration of await this.serviceWorker?.getRegistrations() ?? []) await registration.unregister()
+    for (const key of await this.cacheStorage?.keys() ?? []) if (key.startsWith('little-playroom-')) await this.cacheStorage.delete(key)
+    this.reload()
+    return 'refreshing'
+  }
 }

@@ -452,9 +452,7 @@ input[type="checkbox"] { width: 19px; height: 19px; }
   .mark-right { right: -23px; font-size: 17px; top: 14px; }
   .footer-inner { font-size: 11px; min-height: 42px; }
   .footer-inner svg { width: 14px; }
-  .dialog-header, .about-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 26px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 750; flex: none; }
-.update-status:empty { display: none; }
-.dialog-footer { padding-inline: 16px; }
+  .dialog-header, .dialog-footer, .about-row { padding-inline: 16px; }
   .settings-nav { margin-inline: 16px; }
   .settings-nav button { padding-inline: 6px; font-size: 13px; }
   .settings-panel { padding-inline: 16px; }

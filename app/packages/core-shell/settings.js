@@ -59,6 +59,7 @@ const updateMessages = {
   unavailable: 'Updates apply when the app is installed from an HTTPS address.',
   failed: 'The update didn’t download. The current version stays in use.',
   updating: 'Updating…',
+  refreshing: 'Downloading everything again…',
 }
 
 export function settingsDialog({ entries, profile, telemetry, update, exit, about, updates }) {
@@ -97,7 +98,8 @@ export function settingsDialog({ entries, profile, telemetry, update, exit, abou
     </section>
     <section id="panel-summary" role="tabpanel" aria-labelledby="tab-summary" class="settings-panel" hidden></section>
     <div class="about-row"><span>Version ${about?.version ?? 'dev'}${about?.build ? ` · build ${about.build}` : ''}</span>
-      <button class="quiet-button" data-check-updates type="button">Check for updates</button><span class="update-status" role="status"></span></div>
+      <button class="quiet-button" data-check-updates type="button">Check for updates</button>
+      <button class="quiet-button" data-force-refresh type="button">Force refresh</button><span class="update-status" role="status"></span></div>
     <footer class="dialog-footer">${exit ? `<button class="quiet-button" data-exit>${icon('home')} Return to games</button>` : ''}
       <button class="done-button">Done</button>
     </footer>`
@@ -147,14 +149,19 @@ export function settingsDialog({ entries, profile, telemetry, update, exit, abou
       activate(tabs[next])
     })
   })
-  const checkButton = dialog.querySelector('[data-check-updates]')
-  checkButton.addEventListener('click', async () => {
+  const updateButtons = [...dialog.querySelectorAll('[data-check-updates], [data-force-refresh]')]
+  const runUpdate = async (pending, action) => {
     const status = dialog.querySelector('.update-status')
-    checkButton.disabled = true
-    status.textContent = 'Checking…'
-    const result = updates ? await updates.checkNow() : 'unavailable'
+    for (const button of updateButtons) button.disabled = true
+    status.textContent = pending
+    const result = updates ? await action() : 'unavailable'
     status.textContent = updateMessages[result]
-    if (result !== 'updating') checkButton.disabled = false
+    if (!['updating', 'refreshing'].includes(result)) for (const button of updateButtons) button.disabled = false
+  }
+  dialog.querySelector('[data-check-updates]').addEventListener('click', () => runUpdate('Checking…', () => updates.checkNow()))
+  dialog.querySelector('[data-force-refresh]').addEventListener('click', () => {
+    if (!window.confirm('Download the whole app again from the server? Any game in progress will restart.')) return
+    runUpdate('Contacting the server…', () => updates.forceRefresh())
   })
   for (const button of dialog.querySelectorAll('.close-dialog, .done-button')) button.addEventListener('click', () => dialog.close())
   dialog.querySelector('[data-exit]')?.addEventListener('click', () => {

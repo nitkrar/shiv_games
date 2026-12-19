@@ -370,3 +370,40 @@ test('update checks are skipped while offline and never reload', async () => {
   assert.equal(await updates.checkNow(), 'offline')
   assert.equal(calls, 0)
 })
+
+test('force refresh clears cached files only when the server answers', async () => {
+  const { AppUpdates } = await import('../app/packages/core-shell/updates.js')
+  const setup = ({ online = true, update } = {}) => {
+    const { container, registration } = fakeServiceWorker({ controller: {}, update })
+    registration.unregistered = 0
+    registration.unregister = async () => { registration.unregistered++ }
+    container.getRegistrations = async () => [registration]
+    const names = new Set(['little-playroom-1.1.0-aaa', 'little-playroom-1.0.0-bbb', 'other-app'])
+    const cacheStorage = { keys: async () => [...names], delete: async (key) => names.delete(key) }
+    const state = { reloads: 0, names, registration }
+    const updates = new AppUpdates({ isIdle: () => true, serviceWorker: container, cacheStorage, online: () => online, reload: () => state.reloads++ })
+    return { updates, state }
+  }
+  const untouched = (state) => {
+    assert.equal(state.names.size, 3)
+    assert.equal(state.registration.unregistered, 0)
+    assert.equal(state.reloads, 0)
+  }
+
+  const offline = setup({ online: false })
+  await offline.updates.start()
+  assert.equal(await offline.updates.forceRefresh(), 'offline')
+  untouched(offline.state)
+
+  const unreachable = setup({ update: async () => { throw new Error('unreachable') } })
+  await unreachable.updates.start()
+  assert.equal(await unreachable.updates.forceRefresh(), 'offline')
+  untouched(unreachable.state)
+
+  const reachable = setup()
+  await reachable.updates.start()
+  assert.equal(await reachable.updates.forceRefresh(), 'refreshing')
+  assert.deepEqual([...reachable.state.names], ['other-app'])
+  assert.equal(reachable.state.registration.unregistered, 1)
+  assert.equal(reachable.state.reloads, 1)
+})
