@@ -8,21 +8,23 @@ npm run dev
 
 Open http://127.0.0.1:5173. Restart the command to rebuild after editing the source. To play from another device on your network, run `HOST=0.0.0.0 npm run dev` and open the computer’s LAN address on port 5173.
 
-The home page shows all five games together. Tap **Controls** to open settings. Keyboard and switch users can focus game tiles with Tab or the arrow keys and activate them with Space or Enter.
+The home page shows all six games together in a fixed 3 × 2 grid (2 × 3 on narrow portrait screens). Tap **Controls** to open settings. Keyboard and switch users can focus game tiles with Tab or the arrow keys and activate them with Space or Enter.
 
 Tap **Back** to return to the hub from any game. Tap **Restart** to start the game over with the same settings.
 
 Big Shape Nest deals three different shapes from a set of nine each time the game starts or restarts. Drag the large pieces to their nests, or tap a piece and then its matching nest.
 
-Peek-a-Boo Barn cycles through 12 animals in either the illustration or photo preset. The caption and spoken greeting appear 1½ seconds after the doors finish opening.
+Peek-a-Boo Barn cycles through 12 animals. **Play settings → Animal pictures** switches between drawings and photos in every game that shows animals. The caption and spoken greeting appear 1½ seconds after the doors finish opening.
 
 Sound Garden deals three instruments from a set of seven each time it starts or restarts. The instrument pictures match the sampled sounds. Choose a single instrument in **Game settings** to show one large play button.
+
+Find It names one item and shows 2 or 4 large pictures. The child taps the one they hear. Choose the category (animals, colors, shapes or colored shapes) and the number of choices in **Game settings**. A wrong pick repeats the prompt with no error signal; after two wrong picks, the right picture glows. Tap the prompt to hear it again. A correct pick plays a chime and moves to a new item.
 
 In Snack Time Helper, tap a large snack card and then a friend. The tray can show up to six foods and wraps to two rows on narrow screens with room for both rows.
 
 Controls include launch mode, palette, motion, volume, accessibility settings for each game, and play summaries. The summary uses the last 100 completed local sessions. Clearing the summary removes the saved play history from this browser. Haptics depend on browser and device support.
 
-Under **Controls → Play settings**, choose **Upbeat** or **Gentle** sound effects. **Playful** uses built-in synthetic speech for game names, barn greetings, and instrument labels. Choose **Device voice** to use your browser’s speech or **Off** to hear only sound effects. Volume and mute apply to both speech and sound effects.
+Under **Controls → Play settings**, choose **Upbeat** or **Gentle** sound effects. **Playful** uses bundled synthetic speech clips for game names, barn greetings, instrument labels, and Find It prompts. Lines without a bundled clip use the device voice. Choose **Device voice** to use your browser’s speech or **Off** to hear only sound effects. Volume and mute apply to both speech and sound effects.
 
 ## Build and verify
 

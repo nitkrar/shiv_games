@@ -12,7 +12,6 @@ const gameSettings = {
   ],
   'peek-a-boo-barn': [
     toggle('barnDwell', 'Open the door on a hold'),
-    select('barnArt', 'Animals', [['illustrations', 'Illustrations'], ['photos', 'Photos']]),
   ],
   'big-shape-nest': [toggle('tapToPlace', 'Tap to place shapes'), toggle('allowRotation', 'Allow shape rotation')],
   'sound-garden': [
@@ -24,6 +23,10 @@ const gameSettings = {
     select('snackSpeed', 'Feeding pace', [['gentle', 'Gentle'], ['slow', 'Slow']]),
     select('snackCharacters', 'Friends', [['one', 'One'], ['two', 'Two']]),
     `<fieldset class="food-options"><legend>Foods</legend>${foods.map((food) => `<label><input type="checkbox" name="snackFoods" value="${food}"> ${food}</label>`).join('')}</fieldset>`,
+  ],
+  'find-it': [
+    select('findCategory', 'Find', [['animals', 'Animals'], ['colors', 'Colors'], ['shapes', 'Shapes'], ['colored_shapes', 'Colored shapes']]),
+    select('findChoices', 'Choices shown', [['2', '2'], ['4', '4']]),
   ],
 }
 
@@ -69,6 +72,7 @@ export function settingsDialog({ entries, profile, telemetry, update, exit }) {
       ${select('palette', 'Color palette', [['game_default', 'Game default'], ['daylight', 'Daylight'], ['twilight', 'Twilight']])}
       ${select('animationScale', 'Motion', [[1, 'Gentle'], [0.5, 'Less motion'], [0, 'Still']])}
       ${toggle('highContrast', 'High-contrast outlines')}
+      ${select('animalArt', 'Animal pictures', [['illustrations', 'Drawings'], ['photos', 'Photos']])}
       ${select('soundStyle', 'Sound effects', [['upbeat', 'Upbeat'], ['gentle', 'Gentle']])}
       ${select('voiceStyle', 'Voice-over', [['playful', 'Playful'], ['device', 'Device voice'], ['off', 'Off']])}
       ${toggle('tts_on_select', 'Speak game names')}

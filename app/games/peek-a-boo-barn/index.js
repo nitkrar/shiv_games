@@ -71,7 +71,7 @@ export const game = defineActivity((stage, ctx) => {
     })
   }
   return { preset(value) {
-    art = value.barnArt
+    art = value.animalArt
     dwell = value.barnDwell
     drawAnimal()
     bindDoor()

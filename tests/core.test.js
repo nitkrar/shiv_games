@@ -74,3 +74,35 @@ test('asset catalog stays readable by the generator scripts', async () => {
   const { catalog } = await import('../app/packages/core-assets/catalog.js')
   assert.deepEqual(JSON.parse(source.split('=').slice(1).join('=')), catalog)
 })
+
+function seeded(seed) {
+  return () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296
+    return seed / 4294967296
+  }
+}
+
+test('find-it rounds show one named target among distinct choices', async () => {
+  const { catalog } = await import('../app/packages/core-assets/index.js')
+  const { categories, makeRound } = await import('../app/games/find-it/round.js')
+  for (const category of categories) {
+    for (const count of [2, 4]) {
+      let previous
+      for (let seed = 1; seed <= 40; seed++) {
+        const round = makeRound({ category, count, previous, random: seeded(seed) })
+        const ids = round.choices.map((item) => item.id)
+        assert.equal(round.choices.length, count)
+        assert.equal(new Set(ids).size, count)
+        assert.equal(ids.filter((id) => id === round.target.id).length, 1)
+        assert.notEqual(round.target.id, previous)
+        for (const part of ['animal', 'color', 'shape']) {
+          if (round.target[part]) assert.match(round.prompt, new RegExp(`\\b${round.target[part].label.toLowerCase()}\\b`))
+        }
+        const named = [...catalog.animals, ...catalog.colors, ...catalog.shapes].filter(({ label }) => new RegExp(`\\b${label.toLowerCase()}\\b`).test(round.prompt))
+        const matching = round.choices.filter((item) => named.every((entry) => [item.animal, item.color, item.shape].includes(entry)))
+        assert.deepEqual(matching, [round.target], `${category}: only the target matches "${round.prompt}"`)
+        previous = round.target.id
+      }
+    }
+  }
+})

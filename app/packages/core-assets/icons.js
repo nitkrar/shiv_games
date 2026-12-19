@@ -6,6 +6,7 @@ const paths = {
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   home: '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/>',
   back: '<path d="m12 5-7 7 7 7M5 12h14"/>',
+  speaker: '<path d="M4 9.5v5h3.5l5 4v-13l-5 4z"/><path d="M16 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/>',
   restart: '<path d="M20 8V3m0 5h-5m5 0a8 8 0 1 0 .3 7"/>',
 }
 

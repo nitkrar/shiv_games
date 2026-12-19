@@ -176,5 +176,52 @@ export const catalog = {
       "id": "berries",
       "label": "Berries"
     }
-  ]
+  ],
+  "colors": [
+    {
+      "id": "red",
+      "label": "Red",
+      "fill": "#d8453b",
+      "side": "#9c2b25"
+    },
+    {
+      "id": "blue",
+      "label": "Blue",
+      "fill": "#3b78cf",
+      "side": "#265293"
+    },
+    {
+      "id": "yellow",
+      "label": "Yellow",
+      "fill": "#f3c529",
+      "side": "#b38a12"
+    },
+    {
+      "id": "green",
+      "label": "Green",
+      "fill": "#45a253",
+      "side": "#2c7038"
+    },
+    {
+      "id": "orange",
+      "label": "Orange",
+      "fill": "#f0862a",
+      "side": "#b05a14"
+    },
+    {
+      "id": "purple",
+      "label": "Purple",
+      "fill": "#8a58c4",
+      "side": "#5e3790"
+    }
+  ],
+  "phrases": {
+    "find": {
+      "animals": "Find the {animal}!",
+      "colors": "Find {color}!",
+      "shapes": "Find the {shape}!",
+      "colored_shapes": "Find the {color} {shape}!"
+    },
+    "found": "You found it!"
+  }
 }

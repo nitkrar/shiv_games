@@ -19,7 +19,7 @@ const defaults = {
   rainDensity: 'gentle',
   rainAudio: 'chimes',
   barnDwell: false,
-  barnArt: 'illustrations',
+  animalArt: 'illustrations',
   tapToPlace: true,
   allowRotation: false,
   gardenLabels: false,
@@ -28,6 +28,8 @@ const defaults = {
   snackSpeed: 'gentle',
   snackCharacters: 'two',
   snackFoods: foods.slice(0, 3),
+  findCategory: 'animals',
+  findChoices: '2',
 }
 
 const choices = {
@@ -37,10 +39,12 @@ const choices = {
   palette: ['game_default', 'daylight', 'twilight'],
   rainDensity: ['gentle', 'steady'],
   rainAudio: ['chimes', 'haptics'],
-  barnArt: ['illustrations', 'photos'],
+  animalArt: ['illustrations', 'photos'],
   gardenInstrument: ['all', ...Object.keys(gardenInstruments)],
   snackSpeed: ['gentle', 'slow'],
   snackCharacters: ['one', 'two'],
+  findCategory: ['animals', 'colors', 'shapes', 'colored_shapes'],
+  findChoices: ['2', '4'],
 }
 
 function validate(value = {}) {
@@ -50,6 +54,7 @@ function validate(value = {}) {
     if (choices[name]?.includes(next) || (typeof fallback === 'boolean' && typeof next === 'boolean')) profile[name] = next
   }
   if (value?.gardenInstrument === 'pluck') profile.gardenInstrument = 'guitar'
+  if (value?.animalArt === undefined && choices.animalArt.includes(value?.barnArt)) profile.animalArt = value.barnArt
   if (Number.isFinite(value?.volume)) profile.volume = Math.max(0, Math.min(1, value.volume))
   if ([0, 0.5, 1].includes(value?.animationScale)) profile.animationScale = value.animationScale
   if (Array.isArray(value?.snackFoods)) {

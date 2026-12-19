@@ -1,0 +1,14 @@
+{
+  "id": "find-it",
+  "title": "Find It",
+  "art": "find",
+  "description": "Find the one you hear",
+  "prompt": "Listen, then tap the one you hear.",
+  "hubSlot": {
+    "index": 5
+  },
+  "supportedInput": [
+    "tap"
+  ],
+  "defaultSensoryPreset": {}
+}

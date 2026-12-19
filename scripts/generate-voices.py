@@ -10,6 +10,22 @@ import numpy as np
 from catalog import ASSETS, load_catalog, load_manifests
 
 
+def find_lines(catalog):
+    """Find It prompts, matching games/find-it/round.js promptFor()."""
+    find = catalog['phrases']['find']
+    lines = {catalog['phrases']['found']: 'found'}
+    for animal in catalog['animals']:
+        lines[find['animals'].replace('{animal}', animal['label'].lower())] = f"find-{animal['id']}"
+    for color in catalog['colors']:
+        lines[find['colors'].replace('{color}', color['label'].lower())] = f"find-{color['id']}"
+    for shape in catalog['shapes']:
+        lines[find['shapes'].replace('{shape}', shape['label'].lower())] = f"find-{shape['id']}"
+        for color in catalog['colors']:
+            text = find['colored_shapes'].replace('{color}', color['label'].lower()).replace('{shape}', shape['label'].lower())
+            lines[text] = f"find-{color['id']}-{shape['id']}"
+    return {text: (name, text) for text, name in lines.items()}
+
+
 def save_clip(path, samples, sample_rate):
     peak = np.max(np.abs(samples))
     if not np.isfinite(peak) or peak <= 0:
@@ -33,6 +49,7 @@ def main():
         **{m['title']: (m['id'], m['title'].replace('&', 'and') + '!') for m in load_manifests()},
         **{f"Hello, {a['id']}!": (a['id'], f"Hello, {a['id']}!") for a in catalog['animals']},
         **{i['label']: (i['id'], i['spoken']) for i in catalog['instruments']},
+        **find_lines(catalog),
     }
     clips = ASSETS / 'voices'
     clips.mkdir(exist_ok=True)

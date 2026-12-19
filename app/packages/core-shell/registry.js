@@ -1,4 +1,4 @@
-const artwork = ['rain', 'barn', 'shapes', 'garden', 'snack']
+const artwork = ['rain', 'barn', 'shapes', 'garden', 'snack', 'find']
 const inputs = ['tap', 'drag', 'multi_touch', 'dwell']
 const contract = ['mount', 'setSensoryPreset', 'onIdle', 'unmount']
 
@@ -10,7 +10,7 @@ export function registerGames(entries) {
     const index = hubSlot?.index
     if (!/^[a-z]+(?:-[a-z]+)+$/.test(id) || ids.has(id) || typeof title !== 'string' || !title.trim() ||
         typeof description !== 'string' || typeof prompt !== 'string' || typeof card !== 'string' || !artwork.includes(art) ||
-        !Number.isInteger(index) || index < 0 || index > 4 || slots.has(index) ||
+        !Number.isInteger(index) || index < 0 || index > 5 || slots.has(index) ||
         !Array.isArray(supportedInput) || !supportedInput.length || supportedInput.some((input) => !inputs.includes(input)) ||
         !defaultSensoryPreset || typeof defaultSensoryPreset !== 'object' || Array.isArray(defaultSensoryPreset) ||
         contract.some((method) => typeof game?.[method] !== 'function')) {
