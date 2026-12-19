@@ -21,11 +21,10 @@ function acceptsPointer(event) {
     event.clientY > edge && event.clientY < innerHeight - edge
 }
 
-const hitboxes = new Set()
-const reach = 0.25
+const hitboxes = new Map()
 const direct = 'button, a, input, select, textarea, dialog'
 
-function hitDistance(element, x, y) {
+function hitDistance(element, reach, x, y) {
   if (!element.isConnected) {
     hitboxes.delete(element)
     return Infinity
@@ -38,13 +37,13 @@ function hitDistance(element, x, y) {
 }
 
 // A press that misses every control goes to the nearest registered target within
-// 25% of its size, so padded areas never take presses from a neighbor's visible area.
+// its reach (25% of its size by default), so padded areas never take presses from a neighbor's visible area.
 function redirectNearMisses(event) {
   if (!event.isTrusted || !acceptsPointer(event) || event.target.closest?.(direct)) return
   let nearest
   let best = Infinity
-  for (const element of [...hitboxes]) {
-    const distance = hitDistance(element, event.clientX, event.clientY)
+  for (const [element, reach] of [...hitboxes]) {
+    const distance = hitDistance(element, reach, event.clientX, event.clientY)
     if (distance < best) {
       best = distance
       nearest = element
@@ -60,9 +59,10 @@ function redirectNearMisses(event) {
   }
 }
 
-export function forgivingHitbox(element) {
+// reach is the extra press area on each side, as a fraction of the element's size.
+export function forgivingHitbox(element, { reach = 0.25 } = {}) {
   if (!hitboxes.size) document.addEventListener('pointerdown', redirectNearMisses, { capture: true })
-  hitboxes.add(element)
+  hitboxes.set(element, reach)
   return element
 }
 

@@ -22,7 +22,7 @@ Calm, predictable digital play for 24–36-month-old children.
 | Game | Domain | Core mechanic | Settings |
 | :--- | :--- | :--- | :--- |
 | **Rain & Puddles** | Cause and effect, sensory regulation | Tap or drag anywhere to make ripples; supports several fingers at once. The umbrella button opens and closes the umbrella. | Rain density; chimes or haptics; twilight palette by default. |
-| **Peek-a-Boo Barn** | Object permanence, anticipation | Tap the barn door to open it; animals appear with slow, predictable motion and a spoken greeting. | Open on a hold. |
+| **Peek-a-Boo Barn** | Object permanence, anticipation | Tap the barn door, or anywhere within one door-width of it, to open it; animals appear with slow, predictable motion and a spoken greeting. | Open on a hold. |
 | **Big Shape Nest** | Hand–eye coordination, spatial matching | Tap a shape, then its nest, and the shape glides in. Dragging also works: a shape dropped partly over its nest snaps in. | Shape rotation (off by default). |
 | **Sound Garden** | Auditory discrimination, turn-taking | Tap an instrument to hear it. Afterwards the next instrument glows softly to invite another player's turn. | Spoken names, visual pulse, turn glow, single instrument. |
 | **Snack Time Helper** | Imitation, routine sequencing | Feed one or two friends one item at a time (apple, cup, spoon, …) with chewing or sipping feedback. With one friend, a snack tap feeds directly. | Pace, number of friends, food set. |

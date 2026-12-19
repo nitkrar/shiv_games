@@ -16,7 +16,7 @@ Tap **Back** to return to the hub from any game. Tap **Restart** to start the ga
 
 Big Shape Nest deals three different shapes from a set of nine each time the game starts or restarts, unless **Play → Same shapes and instruments on restart** is on. Tap a piece and then its nest, and the piece glides in. Pieces can also be dragged: drop one partly over its nest and it snaps in, or anywhere else and it slides back.
 
-Peek-a-Boo Barn cycles through 12 animals. **Play → Animal pictures** switches between drawings and photos in every game that shows animals. The caption and spoken greeting appear 1½ seconds after the doors finish opening.
+Peek-a-Boo Barn cycles through 12 animals. The door also opens from presses around it, up to the door's own width or height away. **Play → Animal pictures** switches between drawings and photos in every game that shows animals. The caption and spoken greeting appear 1½ seconds after the doors finish opening.
 
 Sound Garden deals three instruments from a set of seven the same way. The instrument pictures match the sampled sounds. Choose a single instrument in **Games** to show one large play button. After each play, the next instrument glows softly for a few seconds to invite another player's turn; turn this off with **Glow to invite a turn**.
 

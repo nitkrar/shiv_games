@@ -12,7 +12,8 @@ export const game = defineActivity((stage, ctx) => {
       <span class="barn-animal" aria-hidden="true"></span>
       <span class="door-panel left" aria-hidden="true"></span><span class="door-panel right" aria-hidden="true"></span>
     </button><p class="animal-label" role="status"></p>`
-  const door = forgivingHitbox(stage.querySelector('button'))
+  // The door is the only target in the scene, so presses well around it open it too.
+  const door = forgivingHitbox(stage.querySelector('button'), { reach: 1 })
   const face = stage.querySelector('.barn-animal')
   const panels = [...door.querySelectorAll('.door-panel')]
   const label = stage.querySelector('.animal-label')
