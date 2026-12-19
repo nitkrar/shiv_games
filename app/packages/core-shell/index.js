@@ -4,7 +4,7 @@ import { bindActivation, forgivingHitbox, SwitchAdapter } from '../core-input/in
 import { ProfileStore } from '../core-profile/index.js'
 import { TelemetryRecorder } from '../core-telemetry/index.js'
 import { applyTheme, IdleBreathingSurface } from '../core-theme/index.js'
-import { caregiverDialog } from './caregiver.js'
+import { settingsDialog } from './settings.js'
 import { registerGames } from './registry.js'
 
 export class HubShell {
@@ -144,7 +144,7 @@ export class HubShell {
     if (this.dialog) return
     const controls = this.root.querySelector('.controls-button')
     this.telemetry.pause()
-    const dialog = caregiverDialog({
+    const dialog = settingsDialog({
       entries: this.entries,
       profile: this.profile,
       telemetry: this.telemetry,

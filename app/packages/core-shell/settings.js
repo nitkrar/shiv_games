@@ -53,11 +53,11 @@ function summarize(summaries) {
     </dl><div class="summary-actions"><button class="quiet-button" data-clear>Clear play history</button></div>`
 }
 
-export function caregiverDialog({ entries, profile, telemetry, update, exit }) {
+export function settingsDialog({ entries, profile, telemetry, update, exit }) {
   const dialog = document.createElement('dialog')
-  dialog.className = 'caregiver-dialog'
-  dialog.setAttribute('aria-labelledby', 'caregiver-title')
-  dialog.innerHTML = `<header class="dialog-header"><div><h2 id="caregiver-title">Controls</h2>
+  dialog.className = 'settings-dialog'
+  dialog.setAttribute('aria-labelledby', 'settings-title')
+  dialog.innerHTML = `<header class="dialog-header"><div><h2 id="settings-title">Controls</h2>
     <p>Adjust play for your child.</p></div><button class="close-dialog" aria-label="Close controls" autofocus>${icon('close')}</button></header>
     <div class="settings-nav" role="tablist" aria-label="Controls">
       <button id="tab-play" role="tab" aria-selected="true" aria-controls="panel-play">Play settings</button>
