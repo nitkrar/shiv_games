@@ -19,8 +19,14 @@ const categoryOptions = [
 const countIcon = (count) => `<svg viewBox="0 0 24 24" aria-hidden="true">${(count === '2' ? [[3, 7], [13, 7]] : [[3, 3], [13, 3], [3, 13], [13, 13]])
   .map(([x, y]) => `<rect x="${x}" y="${y}" width="8" height="${count === '2' ? 10 : 8}" rx="2" fill="currentColor"/>`).join('')}</svg>`
 
-// Picker buttons stay out of switch scanning so a scan pass reaches the choices quickly.
-const option = (name, value, text, art) => `<button class="find-option" type="button" data-switch data-no-scan data-name="${name}" data-value="${value}" aria-pressed="false">${art}<span class="find-option-label">${text}</span></button>`
+const countOptions = ['2', '4'].map((value) => [value, `${value} choices`, countIcon(value)])
+
+// Each picker shows only its current value and opens a short menu. Picker controls
+// stay out of switch scanning so a scan pass reaches the choices quickly.
+const picker = (name, label, options, align) => `<div class="find-picker" data-name="${name}" data-align="${align}">
+  <button class="find-toggle" type="button" data-switch data-no-scan aria-haspopup="true" aria-expanded="false" aria-label="${label}"><span class="find-current"></span><span class="find-caret" aria-hidden="true">▾</span></button>
+  <div class="find-menu" role="menu" hidden>${options.map(([value, text, art]) => `<button class="find-option" type="button" role="menuitemradio" data-switch data-no-scan data-value="${value}" aria-checked="false">${art}<span>${text}</span></button>`).join('')}</div>
+</div>`
 
 function choiceArt(item, preset, shapeColor) {
   if (item.animal) return preset.animalArt === 'photos' ? `<img alt="" src="${animalPhoto(item.animal.id)}">` : animalPortrait(item.animal.id)
@@ -33,11 +39,11 @@ function choiceArt(item, preset, shapeColor) {
 
 export const game = defineActivity((stage, ctx) => {
   stage.innerHTML = `<div class="find-play">
-    <div class="find-options">
-      <div class="find-group" role="group" aria-label="What to find">${categoryOptions.map(([value, text, art]) => option('findCategory', value, text, art)).join('')}</div>
-      <div class="find-group" role="group" aria-label="Choices shown">${['2', '4'].map((value) => option('findChoices', value, `${value} choices`, countIcon(value))).join('')}</div>
+    <div class="find-top">
+      ${picker('findCategory', 'What to find', categoryOptions, 'start')}
+      <button class="find-prompt" data-switch type="button"><span class="find-speaker" aria-hidden="true">${icon('speaker')}</span><span class="find-text" aria-live="polite"></span></button>
+      ${picker('findChoices', 'Choices shown', countOptions, 'end')}
     </div>
-    <button class="find-prompt" data-switch type="button"><span class="find-speaker" aria-hidden="true">${icon('speaker')}</span><span class="find-text" aria-live="polite"></span></button>
     <div class="find-choices"></div></div>`
   const promptButton = forgivingHitbox(stage.querySelector('.find-prompt'))
   const text = stage.querySelector('.find-text')
@@ -98,12 +104,39 @@ export const game = defineActivity((stage, ctx) => {
     }
   }
 
-  for (const button of stage.querySelectorAll('.find-option')) {
-    bindActivation(button, (event) => {
-      ctx.input(event)
-      if (preset[button.dataset.name] !== button.dataset.value) ctx.update({ [button.dataset.name]: button.dataset.value })
-    }, { signal: ctx.signal })
+  const pickers = [...stage.querySelectorAll('.find-picker')]
+  function setOpen(target) {
+    for (const item of pickers) {
+      const open = item === target
+      item.querySelector('.find-menu').hidden = !open
+      item.querySelector('.find-toggle').setAttribute('aria-expanded', open)
+    }
   }
+  for (const item of pickers) {
+    const toggle = item.querySelector('.find-toggle')
+    bindActivation(toggle, (event) => {
+      ctx.input(event)
+      const opening = toggle.getAttribute('aria-expanded') !== 'true'
+      setOpen(opening ? item : undefined)
+      if (opening) item.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true })
+    }, { signal: ctx.signal })
+    for (const button of item.querySelectorAll('.find-option')) {
+      bindActivation(button, (event) => {
+        ctx.input(event)
+        setOpen()
+        toggle.focus({ preventScroll: true })
+        if (preset[item.dataset.name] !== button.dataset.value) ctx.update({ [item.dataset.name]: button.dataset.value })
+      }, { signal: ctx.signal })
+    }
+  }
+  document.addEventListener('pointerdown', (event) => {
+    if (!event.target.closest?.('.find-picker')) setOpen()
+  }, { capture: true, signal: ctx.signal })
+  stage.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !pickers.some((item) => !item.querySelector('.find-menu').hidden)) return
+    event.preventDefault()
+    setOpen()
+  }, { signal: ctx.signal })
 
   bindActivation(promptButton, (event) => {
     ctx.input(event)
@@ -113,7 +146,13 @@ export const game = defineActivity((stage, ctx) => {
   return { preset(value) {
     const changed = !preset || ['findCategory', 'findChoices', 'animalArt'].some((key) => value[key] !== preset[key])
     preset = value
-    for (const button of stage.querySelectorAll('.find-option')) button.setAttribute('aria-pressed', value[button.dataset.name] === button.dataset.value)
+    for (const item of pickers) {
+      for (const button of item.querySelectorAll('.find-option')) {
+        const selected = value[item.dataset.name] === button.dataset.value
+        button.setAttribute('aria-checked', selected)
+        if (selected) item.querySelector('.find-current').innerHTML = button.innerHTML
+      }
+    }
     if (changed) next()
   } }
 })
