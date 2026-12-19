@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto'
+import { join, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { cp, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import { registerGames } from '../app/packages/core-shell/registry.js'
 
@@ -33,6 +36,17 @@ const registry = enabled.map((id, index) => {
   return `{ manifest: ${JSON.stringify(manifest)}, game: game${index}, card: card${index} }`
 })
 await writeFile(new URL('app/games.js', pending), `${imports.join('\n')}\nexport const entries = [${registry.join(',\n')}]\n`)
+
+const files = (await readdir(pending, { recursive: true, withFileTypes: true }))
+  .filter((item) => item.isFile() && !item.name.endsWith('.txt'))
+  .map((item) => relative(fileURLToPath(pending), join(item.parentPath, item.name)).split(sep).join('/'))
+  .sort()
+const hash = createHash('sha256')
+for (const file of files) hash.update(file).update(await readFile(new URL(file, pending)))
+const worker = (await readFile(new URL('app/service-worker.js', root), 'utf8'))
+  .replace("'__VERSION__'", JSON.stringify(hash.digest('hex').slice(0, 12)))
+  .replace('__FILES__', JSON.stringify(['./', ...files.map((file) => `./${file}`)]))
+await writeFile(new URL('sw.js', pending), worker)
 await rm(target, { recursive: true, force: true })
 await rename(pending, target)
 console.log(`Built ${enabled.length} games in dist/`)

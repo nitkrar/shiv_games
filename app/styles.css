@@ -15,6 +15,7 @@
 :root {
   font-family: Nunito, system-ui, sans-serif;
   color-scheme: light;
+  background: #fbf8f1;
 }
 
 * { box-sizing: border-box; }
@@ -45,7 +46,13 @@ svg { display: block; }
   isolation: isolate;
   color: var(--ink);
   background: var(--paper);
+  /* Keep content clear of the notch, rounded corners and home indicator. */
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  -webkit-touch-callout: none;
 }
+#app img { -webkit-user-drag: none; }
+.site-header { padding-top: env(safe-area-inset-top); }
+.site-footer { padding-bottom: env(safe-area-inset-bottom); }
 
 #app[data-palette="twilight"] {
   --paper: #282739;
@@ -93,7 +100,10 @@ svg { display: block; }
   user-select: none;
 }
 
-.controls-button:hover, .activity-action:hover { border-color: var(--muted); }
+@media (hover: hover) {
+  .controls-button:hover, .activity-action:hover { border-color: var(--muted); }
+  .game-card:hover { border-color: var(--play-ink); }
+}
 .controls-button svg, .activity-action svg { width: 19px; height: 19px; }
 
 .hub, .activity {
@@ -164,7 +174,6 @@ h1:focus { outline: none; }
 .card-description { color: #605766; font-size: 14px; font-weight: 700; }
 .play-icon { border-radius: 50%; color: var(--play-ink); background: var(--play); width: 39px; height: 39px; flex: none; display: grid; place-items: center; }
 .play-icon svg { width: 21px; }
-.game-card:hover { border-color: var(--play-ink); }
 .game-card:focus-visible .scene, .game-card.is-pressing .scene { animation: card-focus calc(340ms * var(--motion-scale)) ease-in-out both; }
 @keyframes card-focus { 50% { scale: 1.035; } }
 

@@ -43,6 +43,14 @@ npm run preview
 
 Serve `dist/` from any static host. The app, artwork, photos, and fonts are served locally with the build.
 
+## Home screen and offline play
+
+On an iPad or iPhone, open the app in Safari, tap Share, then **Add to Home Screen**. On Android, use the browser's **Install app** or **Add to Home screen** option. The app then opens full screen with its own icon and no browser address bar.
+
+When the app is served over HTTPS, the build's service worker (`dist/sw.js`) caches every file on the first visit, so the app works offline after that. The build regenerates the file list and a content hash on every run; a new build replaces the cache the next time the app is opened while online. The service worker is not registered over plain HTTP (for example, a LAN address) or on `localhost` and `127.0.0.1`, so local rebuilds show up on a normal reload.
+
+The layout needs iOS or iPadOS 16 or newer, or a similarly recent Chrome, Edge, Firefox or Samsung Internet. On iPhones, the ring/silent switch can mute the app's sounds in Safari.
+
 ```sh
 ENABLED_GAMES=rain-and-puddles,sound-garden npm run build
 ```
@@ -60,5 +68,7 @@ See the [animal photo credits](app/packages/core-assets/photos/credits.txt) for 
 The **Playful** clips were synthesized with Kokoro v1.0. Run `python scripts/generate-voices.py <model> <voices>` with `kokoro-onnx` installed to regenerate them and `voice-lines.js`. The script takes game titles from the manifests and other lines from the catalog. See the [voice credits](app/packages/core-assets/voices/credits.txt) for sources.
 
 Sound Garden uses instrument clips rendered from GeneralUser GS. Run `python scripts/generate-instrument-sounds.py <soundfont>` with TinySoundFont and NumPy installed to regenerate them. [SoundFont license](app/games/sound-garden/assets/generaluser-gs-license.txt)
+
+The home-screen icons are rendered from `public/icons/icon.svg`. Run `python scripts/render-icons.py` with `resvg-py` installed to regenerate the PNGs.
 
 Font licenses are included alongside the font assets. [Nunito](public/fonts/nunito-OFL.txt) · [Quicksand](public/fonts/quicksand-OFL.txt)
