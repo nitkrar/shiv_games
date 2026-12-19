@@ -79,12 +79,13 @@ export class HubShell {
       ${game ? this.gameMarkup(game) : this.hubMarkup()}
       <footer class="site-footer"><div class="footer-inner"><span>${icon('heart')} Ages 2–3</span>
         <span>${icon('shield')} Play data stays on this device</span></div></footer>`
-    this.root.querySelector('.controls-button').addEventListener('click', () => this.openSettings(), { signal })
+    const exitHold = () => this.profile.value.exitHold
+    bindActivation(this.root.querySelector('.controls-button'), () => this.openSettings(), { dwell: exitHold, signal })
     new SwitchAdapter(this.root, signal)
     this.scan = new ScanCycle(this.root.querySelector(game ? '.game-stage' : '.game-grid'), signal)
     if (game) {
-      this.root.querySelector('[data-action="back"]').addEventListener('click', () => this.exit(), { signal })
-      this.root.querySelector('[data-action="restart"]').addEventListener('click', () => this.restart(), { signal })
+      bindActivation(this.root.querySelector('[data-action="back"]'), () => this.exit(), { dwell: exitHold, signal })
+      bindActivation(this.root.querySelector('[data-action="restart"]'), () => this.restart(), { dwell: exitHold, signal })
       this.mountGame(theme, signal, { focus, resumeSession })
     } else {
       for (const tile of this.root.querySelectorAll('.game-card')) {
@@ -136,7 +137,7 @@ export class HubShell {
       if (level) this.telemetry.pause()
       else if (!document.hidden && !this.dialog) this.telemetry.resume()
     }, signal)
-    game.mount(this.stage, { audio: this.audio, preset, update: (change) => this.updateProfile(change), input: (event) => {
+    game.mount(this.stage, { audio: this.audio, preset, update: (change) => this.updateProfile(change), restart: () => this.restart(), input: (event) => {
       idle.activity()
       this.telemetry.record(event, this.stage.getBoundingClientRect())
     } })

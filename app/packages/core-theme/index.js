@@ -1,10 +1,16 @@
 export function applyTheme(root, preset) {
   root.dataset.palette = preset.palette
   root.dataset.contrast = preset.highContrast ? 'high' : 'standard'
-  root.dataset.motion = preset.animationScale === 0 ? 'none' : 'allowed'
-  root.style.setProperty('--motion-scale', preset.animationScale)
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  root.style.setProperty('--effect-duration', `${reduced || !preset.animationScale ? 0 : 730 * preset.animationScale}ms`)
+  const amount = motionAmount(preset)
+  root.dataset.motion = amount ? 'allowed' : 'none'
+  // The motion setting shrinks how far things move; it never makes them faster.
+  root.style.setProperty('--motion-amount', amount)
+  root.style.setProperty('--motion-on', amount ? 1 : 0)
+  root.style.setProperty('--effect-duration', `${amount ? 730 : 0}ms`)
+}
+
+export function motionAmount(preset) {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : preset.animationScale
 }
 
 export const idleDelay = 25000

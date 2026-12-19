@@ -7,16 +7,18 @@ export const foods = catalog.foods.map(({ label }) => label)
 
 const defaults = {
   launch_mode: 'instant_tap',
-  largeTouches: false,
+  largeTouches: true,
   touchTolerance: 'standard',
   repeatGuard: 0,
+  exitHold: 0,
   scanning: 'off',
-  keepItems: false,
+  keepItems: true,
   hub_music_enabled: false,
   tts_on_select: true,
   muted: false,
   volume: 0.45,
-  soundStyle: 'upbeat',
+  voiceVolume: 1,
+  soundStyle: 'gentle',
   voiceStyle: 'playful',
   palette: 'game_default',
   animationScale: 1,
@@ -26,23 +28,27 @@ const defaults = {
   barnDwell: false,
   animalArt: 'illustrations',
   allowRotation: false,
+  nestOneTap: false,
   gardenLabels: false,
   gardenPulse: true,
-  gardenGlow: true,
+  gardenGlow: false,
   gardenInstrument: 'all',
   snackSpeed: 'gentle',
-  snackCharacters: 'two',
+  snackCharacters: 'one',
   snackFoods: foods.slice(0, 3),
   findCategory: 'animals',
   findChoices: '2',
+  findPace: '2000',
+  findPickers: true,
 }
 
 const choices = {
   launch_mode: ['instant_tap', 'dwell_300ms', 'dwell_600ms', 'dwell_1000ms'],
   touchTolerance: ['standard', 'relaxed'],
   repeatGuard: [0, 500, 1000, 2000],
+  exitHold: [0, 1000, 2000],
   scanning: ['off', 'slow', 'steady'],
-  soundStyle: ['upbeat', 'gentle'],
+  soundStyle: ['gentle', 'upbeat', 'off'],
   voiceStyle: ['playful', 'device', 'off'],
   palette: ['game_default', 'daylight', 'twilight'],
   rainDensity: ['gentle', 'steady'],
@@ -53,6 +59,7 @@ const choices = {
   snackCharacters: ['one', 'two'],
   findCategory: ['animals', 'colors', 'shapes', 'colored_shapes'],
   findChoices: ['2', '4'],
+  findPace: ['2000', '4000', 'tap'],
 }
 
 function validate(value = {}) {
@@ -63,7 +70,9 @@ function validate(value = {}) {
   }
   if (value?.gardenInstrument === 'pluck') profile.gardenInstrument = 'guitar'
   if (value?.animalArt === undefined && choices.animalArt.includes(value?.barnArt)) profile.animalArt = value.barnArt
-  if (Number.isFinite(value?.volume)) profile.volume = Math.max(0, Math.min(1, value.volume))
+  for (const name of ['volume', 'voiceVolume']) {
+    if (Number.isFinite(value?.[name])) profile[name] = Math.max(0, Math.min(1, value[name]))
+  }
   if ([0, 0.5, 1].includes(value?.animationScale)) profile.animationScale = value.animationScale
   if (Array.isArray(value?.snackFoods)) {
     const selected = foods.filter((food) => value.snackFoods.includes(food))

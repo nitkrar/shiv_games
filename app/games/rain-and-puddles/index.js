@@ -12,8 +12,10 @@ export const game = defineActivity((stage, ctx) => {
   const umbrella = forgivingHitbox(stage.querySelector('button'))
   let preset
   const lastDrops = new Map()
+  // Dragging keeps drawing ripples, but chimes at most every 300 ms so it never becomes a drone.
+  const lastChimes = new Map()
   const pitch = [261.63, 293.66, 329.63, 392, 440]
-  function splash(event) {
+  function splash(event, quiet = false) {
     if (!preset) return
     const bounds = stage.getBoundingClientRect()
     const x = event ? Math.min(98, Math.max(2, (event.clientX - bounds.left) / bounds.width * 100)) : 50
@@ -29,6 +31,7 @@ export const game = defineActivity((stage, ctx) => {
       ctx.later(() => ripple.remove(), 800)
     }
     ctx.input(event)
+    if (quiet) return
     if (preset.rainAudio === 'haptics') ctx.audio.triggerHaptic()
     else ctx.audio.tone(pitch[Math.min(pitch.length - 1, Math.floor(x / 20))])
   }
@@ -37,15 +40,19 @@ export const game = defineActivity((stage, ctx) => {
     start(event) {
       if (event.target.closest('button')) return false
       lastDrops.set(event.pointerId, performance.now())
+      lastChimes.set(event.pointerId, performance.now())
       splash(event)
     },
     move(event) {
-      if (performance.now() - lastDrops.get(event.pointerId) < 115) return
-      lastDrops.set(event.pointerId, performance.now())
-      splash(event)
+      const now = performance.now()
+      if (now - lastDrops.get(event.pointerId) < 115) return
+      lastDrops.set(event.pointerId, now)
+      const quiet = now - lastChimes.get(event.pointerId) < 300
+      if (!quiet) lastChimes.set(event.pointerId, now)
+      splash(event, quiet)
     },
-    end: (event) => lastDrops.delete(event.pointerId),
-    cancel: (event) => lastDrops.delete(event.pointerId),
+    end: (event) => { lastDrops.delete(event.pointerId); lastChimes.delete(event.pointerId) },
+    cancel: (event) => { lastDrops.delete(event.pointerId); lastChimes.delete(event.pointerId) },
   }, ctx.signal)
   bindActivation(umbrella, () => {
     const open = umbrella.getAttribute('aria-pressed') !== 'true'

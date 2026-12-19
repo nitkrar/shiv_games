@@ -1,5 +1,5 @@
 import { animalPhoto, animalPortrait, catalog, icon, shapeSvg } from '../../packages/core-assets/index.js'
-import { bindActivation, forgivingHitbox } from '../../packages/core-input/index.js'
+import { bindActivation, forgivingHitbox, nudge } from '../../packages/core-input/index.js'
 import { defineActivity } from '../../packages/core-shell/activity.js'
 import { blobPath, card } from './art.js'
 import { label, makeRound } from './round.js'
@@ -73,7 +73,14 @@ export const game = defineActivity((stage, ctx) => {
   }
 
   function choose(item, button, event) {
-    if (found) return
+    if (found) {
+      // With "next on tap", a tap on any picture or the prompt after a find moves on.
+      if (preset.findPace === 'tap' && !pending) {
+        ctx.input(event)
+        next()
+      }
+      return
+    }
     ctx.input(event)
     if (item.id === round.target.id) {
       found = true
@@ -82,10 +89,11 @@ export const game = defineActivity((stage, ctx) => {
       board.classList.add('is-done')
       ctx.audio.tone(523.25)
       ctx.audio.speakOnce(catalog.phrases.found)
-      pending = ctx.later(next, 2400)
+      pending = preset.findPace === 'tap' ? undefined : ctx.later(next, Number(preset.findPace))
       return
     }
     misses++
+    nudge(button)
     say()
     if (misses >= 2) board.children[round.choices.indexOf(round.target)].classList.add('is-hint')
   }
@@ -93,15 +101,28 @@ export const game = defineActivity((stage, ctx) => {
   function next() {
     clearTimeout(pending)
     round = makeRound({ category: preset.findCategory, count: Number(preset.findChoices), previous: round?.target.id })
-    misses = 0
-    found = false
-    draw()
-    if (introduced) say()
-    else {
+    const reset = () => {
+      misses = 0
+      found = false
+      draw()
+    }
+    if (!introduced) {
       introduced = true
+      reset()
       // Let the game title finish before the first prompt.
       pending = ctx.later(say, 1400)
+      return
     }
+    // Fade the old pictures out before the new ones appear.
+    // Taps on the fading pictures are ignored until the new ones are drawn.
+    found = true
+    board.classList.add('is-leaving')
+    pending = ctx.later(() => {
+      pending = undefined
+      reset()
+      board.classList.remove('is-leaving')
+      say()
+    }, 300)
   }
 
   const pickers = [...stage.querySelectorAll('.find-picker')]
@@ -139,6 +160,7 @@ export const game = defineActivity((stage, ctx) => {
   }, { signal: ctx.signal })
 
   bindActivation(promptButton, (event) => {
+    if (found) return choose(undefined, promptButton, event)
     ctx.input(event)
     say()
   }, { signal: ctx.signal })
@@ -146,6 +168,8 @@ export const game = defineActivity((stage, ctx) => {
   return { preset(value) {
     const changed = !preset || ['findCategory', 'findChoices', 'animalArt'].some((key) => value[key] !== preset[key])
     preset = value
+    for (const item of pickers) item.hidden = !value.findPickers
+    if (!value.findPickers) setOpen()
     for (const item of pickers) {
       for (const button of item.querySelectorAll('.find-option')) {
         const selected = value[item.dataset.name] === button.dataset.value
@@ -154,5 +178,7 @@ export const game = defineActivity((stage, ctx) => {
       }
     }
     if (changed) next()
+    // Switching away from "next on tap" after a find starts the new timer.
+    else if (found && !pending && value.findPace !== 'tap') pending = ctx.later(next, Number(value.findPace))
   } }
 })

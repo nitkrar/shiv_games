@@ -1,5 +1,6 @@
-import { catalog, shapeSvg } from '../../packages/core-assets/index.js'
-import { bindActivation, forgivingHitbox, InputSurface, tapSlop } from '../../packages/core-input/index.js'
+import { catalog, icon, shapeSvg } from '../../packages/core-assets/index.js'
+import { bindActivation, forgivingHitbox, InputSurface, nudge, tapSlop } from '../../packages/core-input/index.js'
+import { motionAmount } from '../../packages/core-theme/index.js'
 import { defineActivity } from '../../packages/core-shell/activity.js'
 import { createRoundDealer } from '../../packages/core-shell/round.js'
 export { card } from './art.js'
@@ -17,10 +18,12 @@ export const game = defineActivity((stage, ctx) => {
   stage.innerHTML = `<div class="nest-board">
     <div class="shape-targets">${shapes.map((shape) => `<button class="shape-target" aria-label="${shape.label} nest" data-switch>${shapeSvg(shape, { outline: true })}</button>`).join('')}</div>
     <div class="shape-pieces">${shapes.map((shape) => `<button class="shape-piece" aria-label="Pick up ${shape.label.toLowerCase()}" aria-pressed="false" data-switch>${shapeSvg(shape)}</button>`).join('')}</div></div>
-    <button class="rotate-piece" data-switch hidden>Turn shape</button><span class="sr-only" role="status"></span>`
+    <button class="rotate-piece" data-switch hidden>Turn shape</button>
+    <button class="nest-again" data-switch hidden aria-label="Play again">${icon('restart')}</button><span class="sr-only" role="status"></span>`
   const pieces = [...stage.querySelectorAll('.shape-piece')].map(forgivingHitbox)
   const targets = [...stage.querySelectorAll('.shape-target')].map(forgivingHitbox)
   const rotate = stage.querySelector('.rotate-piece')
+  const again = forgivingHitbox(stage.querySelector('.nest-again'))
   const status = stage.querySelector('[role="status"]')
   const placed = new Set()
   const moving = new Set()
@@ -29,11 +32,13 @@ export const game = defineActivity((stage, ctx) => {
   let preset
   let drag
 
-  const duration = (ms) => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms * (preset?.animationScale ?? 1)
+  const duration = (ms) => preset && motionAmount(preset) ? ms : 0
 
   function select(index) {
     choice = index
     pieces.forEach((piece, i) => piece.setAttribute('aria-pressed', i === index))
+    // The matching nest glows while its piece is picked up.
+    targets.forEach((target, i) => target.classList.toggle('is-wanted', i === index))
     rotate.disabled = index === undefined
   }
 
@@ -42,10 +47,21 @@ export const game = defineActivity((stage, ctx) => {
     if (choice === index) select()
     pieces[index].style.visibility = 'hidden'
     targets[index].innerHTML = shapeSvg(shapes[index])
-    targets[index].setAttribute('aria-label', `Take out ${shapes[index].label.toLowerCase()}`)
+    targets[index].setAttribute('aria-label', `${shapes[index].label} fits`)
     targets[index].classList.add('is-placed')
     status.textContent = `${shapes[index].label} fits!`
     ctx.audio.tone([330, 392, 440][index])
+    if (placed.size === shapes.length) ctx.later(finish, 900)
+  }
+
+  // Every shape is home: one calm chime, then a large button to play again.
+  function finish() {
+    ctx.audio.tone(523.25)
+    status.textContent = 'All the shapes are home!'
+    again.hidden = false
+    stage.classList.add('is-complete')
+    for (const target of targets) target.dataset.noScan = ''
+    again.focus({ preventScroll: true })
   }
 
   function glide(index, from, to, done) {
@@ -78,17 +94,26 @@ export const game = defineActivity((stage, ctx) => {
     glide(index, from, to, () => place(index))
   }
 
+  // Placed shapes stay put; tapping one plays its chime again.
   targets.forEach((target, index) => bindActivation(target, (event) => {
     ctx.input(event)
-    if (placed.delete(index)) {
-      pieces[index].style.visibility = ''
-      target.innerHTML = shapeSvg(shapes[index], { outline: true })
-      target.setAttribute('aria-label', `${shapes[index].label} nest`)
-      target.classList.remove('is-placed')
+    if (placed.has(index)) {
+      ctx.audio.tone([330, 392, 440][index])
+      nudge(target)
     } else if (choice === index && !moving.has(index)) {
       snap(index)
     }
   }, { travel: 30, signal: ctx.signal }))
+
+  // With one-tap play, tapping a piece sends it straight to its nest.
+  function pick(index) {
+    if (preset?.nestOneTap && !moving.has(index)) {
+      select()
+      snap(index)
+    } else {
+      select(index)
+    }
+  }
 
   pieces.forEach((piece, index) => {
     new InputSurface(piece, {
@@ -111,7 +136,7 @@ export const game = defineActivity((stage, ctx) => {
         const { moved, offset } = drag
         drag = undefined
         if (!moved) {
-          select(index)
+          pick(index)
           return
         }
         ctx.input(event)
@@ -124,7 +149,7 @@ export const game = defineActivity((stage, ctx) => {
       },
     }, ctx.signal)
     piece.addEventListener('click', (event) => {
-      if (event.detail === 0) { select(index); ctx.input() }
+      if (event.detail === 0) { pick(index); ctx.input() }
     }, { signal: ctx.signal })
   })
 
@@ -132,6 +157,10 @@ export const game = defineActivity((stage, ctx) => {
     if (choice === undefined) return
     angles[choice] = (angles[choice] + 45) % 360
     pieces[choice].style.setProperty('--turn', `${angles[choice]}deg`)
+  }, { signal: ctx.signal })
+  bindActivation(again, (event) => {
+    ctx.input(event)
+    ctx.restart()
   }, { signal: ctx.signal })
   select()
 

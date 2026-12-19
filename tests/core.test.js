@@ -407,3 +407,54 @@ test('force refresh clears cached files only when the server answers', async () 
   assert.equal(reachable.state.registration.unregistered, 1)
   assert.equal(reachable.state.reloads, 1)
 })
+
+async function readClip(url) {
+  const bytes = await readFile(url)
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  let offset = 12
+  while (bytes.toString('latin1', offset, offset + 4) !== 'data') offset += 8 + view.getUint32(offset + 4, true)
+  const length = view.getUint32(offset + 4, true) / 2
+  return { rate: view.getUint32(24, true), samples: Float64Array.from({ length }, (_, i) => view.getInt16(offset + 8 + i * 2, true) / 32767) }
+}
+
+// Mean power over 50 ms windows within 30 dB of the loudest window, in dBFS.
+function loudness({ rate, samples }) {
+  const size = Math.round(rate * 0.05)
+  const power = []
+  for (let i = 0; i + size < samples.length; i += size) power.push(samples.slice(i, i + size).reduce((sum, x) => sum + x * x, 0) / size)
+  const loud = power.filter((value) => value > Math.max(...power) / 1000)
+  return 10 * Math.log10(loud.reduce((sum, x) => sum + x, 0) / loud.length)
+}
+
+test('instrument clips are matched in loudness, gentle clips are quieter and start softly', async () => {
+  const { catalog } = await import('../app/packages/core-assets/index.js')
+  const levels = { gentle: {}, upbeat: {} }
+  for (const { id } of catalog.instruments) {
+    for (const style of Object.keys(levels)) {
+      const clip = await readClip(new URL(`${id}-${style}.wav`, new URL('sound-garden/assets/', path)))
+      levels[style][id] = loudness(clip)
+      const peak = Math.max(...clip.samples.map(Math.abs))
+      const opening = Math.max(...clip.samples.slice(0, Math.round(clip.rate * 0.002)).map(Math.abs))
+      assert.ok(opening <= peak * 0.21, `${id}-${style} starts at full level`)
+    }
+  }
+  for (const [style, values] of Object.entries(levels)) {
+    const spread = Math.max(...Object.values(values)) - Math.min(...Object.values(values))
+    assert.ok(spread <= 1, `${style} clips differ by ${spread.toFixed(1)} dB`)
+  }
+  for (const { id } of catalog.instruments) {
+    assert.ok(levels.upbeat[id] - levels.gentle[id] >= 5, `${id} gentle is not clearly quieter than upbeat`)
+  }
+})
+
+test('profile keeps hold, pace, voice volume and sound-off choices and clamps voice volume', (t) => {
+  mockLocalStorage(t)
+  localStorage.setItem('little-playroom.profile.v1', JSON.stringify({ voiceVolume: 0.3, exitHold: 2000, findPace: 'tap', soundStyle: 'off', findPickers: false }))
+  const value = new ProfileStore().value
+  assert.equal(value.voiceVolume, 0.3)
+  assert.equal(value.exitHold, 2000)
+  assert.equal(value.findPace, 'tap')
+  assert.equal(value.soundStyle, 'off')
+  assert.equal(value.findPickers, false)
+  assert.equal(new ProfileStore().update({ voiceVolume: -1 }).voiceVolume, 0)
+})

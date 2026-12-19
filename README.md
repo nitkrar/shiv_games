@@ -12,26 +12,26 @@ The home page shows all six games together in a fixed 3 × 2 grid (2 × 3 on nar
 
 Game tiles and play targets also respond to presses just outside their edges, up to a quarter of their size. A press always goes to the target it touches, or else to the nearest one.
 
-Tap **Back** to return to the hub from any game. Tap **Restart** to start the game over with the same settings.
+Tap **Back** to return to the hub from any game. Tap **Restart** to start the game over with the same settings. **Controls → Touch → Hold to open Controls, go Back or Restart** makes those three buttons need a 1 or 2 second hold, with a bar that fills during the hold.
 
-Big Shape Nest deals three different shapes from a set of nine each time the game starts or restarts, unless **Play → Same shapes and instruments on restart** is on. Tap a piece and then its nest, and the piece glides in. Pieces can also be dragged: drop one partly over its nest and it snaps in, or anywhere else and it slides back.
+Big Shape Nest deals three different shapes from a set of nine each time the game starts or restarts, unless **Play → Same shapes and instruments on restart** is on (it is on by default). Tap a piece and then its nest, and the piece glides in; the matching nest glows while a piece is picked up. With **Tap a shape to send it home**, one tap is enough. Pieces can also be dragged: drop one partly over its nest and it snaps in, or anywhere else and it slides back. Placed pieces stay put, and tapping one replays its chime. When all three are home, a chime plays and a large button starts the game again.
 
 Peek-a-Boo Barn cycles through 12 animals. The door also opens from presses around it, up to the door's own width or height away. **Play → Animal pictures** switches between drawings and photos in every game that shows animals. The caption and spoken greeting appear 1½ seconds after the doors finish opening.
 
-Sound Garden deals three instruments from a set of seven the same way. The instrument pictures match the sampled sounds. Choose a single instrument in **Games** to show one large play button. After each play, the next instrument glows softly for a few seconds to invite another player's turn; turn this off with **Glow to invite a turn**.
+Sound Garden deals three instruments from a set of seven the same way. The instrument pictures match the sampled sounds. Choose a single instrument in **Games** to show one large play button. With **Glow to invite a turn** on (off by default), the next instrument glows softly after each play to invite another player's turn.
 
-Find It names one item and shows 2 or 4 large pictures. The child taps the one they hear. Two small pickers sit on either side of the prompt. Each shows only its current setting; tap one to open a short menu. The left picker chooses what to find (animals, colors, shapes, or colors + shapes) and the right one chooses 2 or 4 choices. The choice is remembered. A wrong pick repeats the prompt with no error signal; after two wrong picks, the right picture glows. Tap the prompt to hear it again. A correct pick plays a chime and moves to a new item.
+Find It names one item and shows 2 or 4 large pictures. The child taps the one they hear. Two small pickers sit on either side of the prompt. Each shows only its current setting; tap one to open a short menu. The left picker chooses what to find (animals, colors, shapes, or colors + shapes) and the right one chooses 2 or 4 choices. The same settings are in **Controls → Games → Find It**, which can also hide the pickers and set when the next pictures appear (after 2 seconds, after 4 seconds, or on the next tap). A wrong pick wiggles and repeats the prompt with no error signal; after two wrong picks, the right picture glows. Tap the prompt to hear it again. A correct pick plays a chime, then the next pictures fade in.
 
-In Snack Time Helper, tap a large snack card and then a friend. With one friend, tapping a snack feeds them straight away. The tray can show up to six foods and wraps to two rows on narrow screens with room for both rows.
+In Snack Time Helper, tap a large snack card and then a friend. With one friend (the default), tapping a snack feeds them straight away. Tapping a friend first makes them wave and the snacks glow once. The tray can show up to six foods and wraps to two rows on narrow screens with room for both rows.
 
 **Controls** has four tabs:
 
-- **Play:** palette, motion, contrast, animal pictures, sound, voice, and volume.
-- **Touch:** launching a game with a tap or a ⅓, ⅔ or 1 second hold; accepting whole-hand presses (otherwise presses wider than 44 px count as a resting palm and are ignored); how far a finger can move during a tap; ignoring repeat taps on the same target within ½, 1 or 2 seconds; and switch scanning speed.
+- **Play:** palette, motion, contrast, animal pictures, sound effects, voice, volume, and voice volume.
+- **Touch:** launching a game with a tap or a ⅓, ⅔ or 1 second hold; holding to open Controls, go Back or Restart; accepting whole-hand presses (on by default; when off, presses wider than 44 px count as a resting palm and are ignored); how far a finger can move during a tap; ignoring repeat taps on the same target within ½, 1 or 2 seconds; and switch scanning speed.
 - **Games:** settings for each game.
 - **Summary:** play summaries. The summary uses the last 100 completed local sessions. Clearing the summary removes the saved play history from this browser. Haptics depend on browser and device support.
 
-Under **Controls → Play**, choose **Upbeat** or **Gentle** sound effects. **Playful** uses bundled synthetic speech clips for game names, barn greetings, instrument labels, and Find It prompts. Lines without a bundled clip use the device voice. Choose **Device voice** to use your browser’s speech or **Off** to hear only sound effects. Volume and mute apply to both speech and sound effects.
+Under **Controls → Play**, choose **Gentle** (the default), **Upbeat** or **Off** for sound effects. **Off** silences chimes and instruments but keeps the voice. **Playful** uses bundled synthetic speech clips for game names, barn greetings, instrument labels, and Find It prompts. Lines without a bundled clip use the device voice. Choose **Device voice** to use your browser’s speech or **Off** to hear only sound effects. Volume and mute apply to both speech and sound effects; **Voice volume** sets the voice relative to the effects. **Motion** changes how far things move, not how fast.
 
 ## Build and verify
 
@@ -41,7 +41,11 @@ npm run build
 npm run preview
 ```
 
-Serve `dist/` from any static host. The app, artwork, photos, and fonts are served locally with the build.
+Serve `dist/` from any static host. The app, artwork, photos, and fonts are served locally with the build. All paths are relative, so the app also works from a subfolder such as `https://example.com/kids_games/`.
+
+### GitHub Pages
+
+`.github/workflows/pages.yml` runs `npm test` and `npm run build` on every push to `main` and publishes `dist/` to GitHub Pages. To turn it on, set **Settings → Pages → Source** to **GitHub Actions** in the repository. The site is then served at `https://<user>.github.io/<repository>/`. On a free GitHub plan, Pages needs a public repository.
 
 ## Home screen and offline play
 

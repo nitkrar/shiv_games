@@ -10,6 +10,9 @@ from tinysoundfont import Synth
 from catalog import load_catalog
 
 SAMPLE_RATE = 24000
+# Gated RMS targets in dBFS. Gentle clips sit 6 dB under Upbeat and start more softly.
+STYLES = {'gentle': (-29, .03), 'upbeat': (-23, .01)}
+PEAK_CEILING = 10 ** (-1 / 20)
 # Entries use General MIDI program numbers, or percussion keys where the program is None.
 INSTRUMENTS = {
     'bell': (112, (72, 79)),
@@ -38,9 +41,27 @@ def render(synth, soundfont, program, keys):
     peak = np.max(np.abs(mono))
     if not np.isfinite(peak) or peak <= 0:
         raise ValueError(f'No sound generated for program {program}, notes {keys}')
-    mono *= .68 / peak
-    mono[-960:] *= np.linspace(1, 0, 960)
-    return (mono * 32767).astype('<i2')
+    return mono / peak
+
+
+def loudness(samples, window=.05):
+    """Mean power in dBFS over the 50 ms windows within 30 dB of the loudest one.
+
+    The gate is relative so the reading does not change when the clip is scaled."""
+    size = int(SAMPLE_RATE * window)
+    power = np.array([np.mean(samples[i:i + size] ** 2) for i in range(0, len(samples) - size, size)])
+    return 10 * np.log10(np.mean(power[power > power.max() / 1000]))
+
+
+def level(samples, target, attack):
+    fade_in = int(SAMPLE_RATE * attack)
+    samples[:fade_in] *= np.linspace(0, 1, fade_in)
+    samples[-960:] *= np.linspace(1, 0, 960)
+    samples *= 10 ** ((target - loudness(samples)) / 20)
+    peak = np.max(np.abs(samples))
+    if peak > PEAK_CEILING:
+        samples *= PEAK_CEILING / peak
+    return (samples * 32767).astype('<i2')
 
 
 def main():
@@ -56,7 +77,7 @@ def main():
     assets.mkdir(exist_ok=True)
     for instrument, (program, keys) in INSTRUMENTS.items():
         for style, notes in [('gentle', keys[:1]), ('upbeat', keys)]:
-            samples = render(synth, soundfont, program, notes)
+            samples = level(render(synth, soundfont, program, notes), *STYLES[style])
             with wave.open(str(assets / f'{instrument}-{style}.wav'), 'wb') as clip:
                 clip.setparams((1, 2, SAMPLE_RATE, 0, 'NONE', 'PCM'))
                 clip.writeframes(samples.tobytes())

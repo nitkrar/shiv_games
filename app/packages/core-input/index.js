@@ -87,9 +87,21 @@ export class InputSurface {
   }
 }
 
+// dwell may be a function so a setting change applies to the next press without rebinding.
 export function bindActivation(button, onActivate, { dwell = 0, tapDuringDwell = false, travel = 18, signal } = {}) {
   let timer
   let start
+  let hold = 0
+  const dwellFor = typeof dwell === 'function' ? dwell : () => dwell
+  // Hold-only controls show a bar filling for the length of the hold, and nudge when let go early.
+  const prepare = () => {
+    hold = dwellFor()
+    const holdOnly = hold > 0 && !tapDuringDwell
+    button.classList.toggle('has-hold', holdOnly)
+    if (holdOnly) button.style.setProperty('--hold-time', `${hold}ms`)
+    return holdOnly
+  }
+  prepare()
   const activate = (event) => {
     const now = performance.now()
     if (now - (lastActivation.get(button) ?? -Infinity) < options.repeatGuard) return
@@ -103,6 +115,7 @@ export function bindActivation(button, onActivate, { dwell = 0, tapDuringDwell =
   }
   const begin = (event) => {
     if (start) return false
+    prepare()
     start = [event.clientX, event.clientY]
     button.classList.add('is-pressing')
     if (options.relaxed) {
@@ -112,10 +125,10 @@ export function bindActivation(button, onActivate, { dwell = 0, tapDuringDwell =
         // Synthetic or already released pointers cannot be captured.
       }
     }
-    if (dwell) timer = setTimeout(() => {
+    if (hold) timer = setTimeout(() => {
       clear()
       activate(event)
-    }, dwell)
+    }, hold)
   }
   new InputSurface(button, {
     start: begin,
@@ -123,9 +136,11 @@ export function bindActivation(button, onActivate, { dwell = 0, tapDuringDwell =
       if (start && Math.hypot(event.clientX - start[0], event.clientY - start[1]) > tapSlop(travel)) clear()
     },
     end(event) {
-      const tap = start && (!dwell || tapDuringDwell)
+      const tap = start && (!hold || tapDuringDwell)
+      const early = start && hold && !tapDuringDwell
       clear()
       if (tap) activate(event)
+      if (early) nudge(button)
     },
     cancel: clear,
   }, signal)
@@ -136,6 +151,18 @@ export function bindActivation(button, onActivate, { dwell = 0, tapDuringDwell =
     if (event.detail === 0) activate()
   }, { signal })
   signal?.addEventListener('abort', clear, { once: true })
+}
+
+export function nudge(element) {
+  element.classList.remove('is-nudged')
+  void element.offsetWidth
+  element.classList.add('is-nudged')
+  const done = (event) => {
+    if (event.target !== element) return
+    element.classList.remove('is-nudged')
+    element.removeEventListener('animationend', done)
+  }
+  element.addEventListener('animationend', done)
 }
 
 function nextGameTile(focused, targets, direction) {

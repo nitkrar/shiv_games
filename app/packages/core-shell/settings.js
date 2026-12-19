@@ -11,9 +11,12 @@ const gameSettings = {
     select('rainAudio', 'Rain feedback', [['chimes', 'Soft chimes'], ['haptics', 'Haptics where supported']]),
   ],
   'peek-a-boo-barn': [
-    toggle('barnDwell', 'Open the door on a hold'),
+    toggle('barnDwell', 'Holding also opens the door'),
   ],
-  'big-shape-nest': [toggle('allowRotation', 'Allow shape rotation')],
+  'big-shape-nest': [
+    toggle('nestOneTap', 'Tap a shape to send it home'),
+    toggle('allowRotation', 'Allow shape rotation'),
+  ],
   'sound-garden': [
     toggle('gardenLabels', 'Speak instrument names'),
     toggle('gardenPulse', 'Visual pulse cues'),
@@ -24,6 +27,12 @@ const gameSettings = {
     select('snackSpeed', 'Feeding pace', [['gentle', 'Gentle'], ['slow', 'Slow']]),
     select('snackCharacters', 'Friends', [['one', 'One'], ['two', 'Two']]),
     `<fieldset class="food-options"><legend>Foods</legend>${foods.map((food) => `<label><input type="checkbox" name="snackFoods" value="${food}"> ${food}</label>`).join('')}</fieldset>`,
+  ],
+  'find-it': [
+    select('findCategory', 'What to find', [['animals', 'Animals'], ['colors', 'Colors'], ['shapes', 'Shapes'], ['colored_shapes', 'Colors + shapes']]),
+    select('findChoices', 'Choices shown', [['2', '2'], ['4', '4']]),
+    select('findPace', 'Next picture', [['2000', 'After 2 seconds'], ['4000', 'After 4 seconds'], ['tap', 'On the next tap']]),
+    toggle('findPickers', 'Show these pickers in the game'),
   ],
 }
 
@@ -79,18 +88,20 @@ export function settingsDialog({ entries, profile, telemetry, update, exit, abou
       ${select('animationScale', 'Motion', [[1, 'Gentle'], [0.5, 'Less motion'], [0, 'Still']])}
       ${toggle('highContrast', 'High-contrast outlines')}
       ${select('animalArt', 'Animal pictures', [['illustrations', 'Drawings'], ['photos', 'Photos']])}
-      ${select('soundStyle', 'Sound effects', [['upbeat', 'Upbeat'], ['gentle', 'Gentle']])}
+      ${select('soundStyle', 'Sound effects', [['gentle', 'Gentle'], ['upbeat', 'Upbeat'], ['off', 'Off']])}
       ${select('voiceStyle', 'Voice-over', [['playful', 'Playful'], ['device', 'Device voice'], ['off', 'Off']])}
       ${toggle('keepItems', 'Same shapes and instruments on restart')}
       ${toggle('tts_on_select', 'Speak game names')}
       ${toggle('muted', 'Mute sound')}
       <label class="setting"><span>Volume</span><input type="range" min="0" max="1" step="0.05" name="volume"></label>
+      <label class="setting"><span>Voice volume</span><input type="range" min="0" max="1" step="0.05" name="voiceVolume"></label>
     </section>
     <section id="panel-touch" role="tabpanel" aria-labelledby="tab-touch" class="settings-panel" hidden>
       ${select('launch_mode', 'Launch a game', [['instant_tap', 'Instant tap'], ['dwell_300ms', 'Hold ⅓ second'], ['dwell_600ms', 'Hold ⅔ second'], ['dwell_1000ms', 'Hold 1 second']])}
       ${toggle('largeTouches', 'Accept whole-hand presses')}
       ${select('touchTolerance', 'Finger movement during a tap', [['standard', 'Standard'], ['relaxed', 'Generous']])}
       ${select('repeatGuard', 'Ignore repeat taps', [[0, 'Off'], [500, 'Within ½ second'], [1000, 'Within 1 second'], [2000, 'Within 2 seconds']])}
+      ${select('exitHold', 'Hold to open Controls, go Back or Restart', [[0, 'Off'], [1000, 'Hold 1 second'], [2000, 'Hold 2 seconds']])}
       ${select('scanning', 'Switch scanning', [['off', 'Off'], ['slow', 'Slow'], ['steady', 'Steady']])}
     </section>
     <section id="panel-game" role="tabpanel" aria-labelledby="tab-game" class="settings-panel" hidden>
@@ -118,7 +129,7 @@ export function settingsDialog({ entries, profile, telemetry, update, exit, abou
     if (!target.name) return
     const value = target.name === 'snackFoods' ? [...dialog.querySelectorAll('[name="snackFoods"]:checked')].map((field) => field.value)
       : target.type === 'checkbox' ? target.checked
-      : target.matches('[name="volume"], [name="animationScale"], [name="repeatGuard"]') ? Number(target.value) : target.value
+      : target.matches('[name="volume"], [name="voiceVolume"], [name="animationScale"], [name="repeatGuard"], [name="exitHold"]') ? Number(target.value) : target.value
     refreshProfile(update({ [target.name]: value }))
   })
   const summary = dialog.querySelector('#panel-summary')

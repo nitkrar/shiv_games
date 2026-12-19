@@ -1,5 +1,5 @@
 import { animalPortrait } from '../../packages/core-assets/index.js'
-import { bindActivation, forgivingHitbox } from '../../packages/core-input/index.js'
+import { bindActivation, forgivingHitbox, nudge } from '../../packages/core-input/index.js'
 import { defineActivity } from '../../packages/core-shell/activity.js'
 import { foodArt } from './art.js'
 export { card } from './art.js'
@@ -14,9 +14,27 @@ export const game = defineActivity((stage, ctx) => {
   let feeding = false
   let trayEvents
   let preset
-  function feed(friend, event) {
-    if (feeding || !selected) return
+  tray.addEventListener('animationend', (event) => {
+    if (event.target.matches('.food')) tray.classList.remove('is-inviting')
+  }, { signal: ctx.signal })
+  // A friend tapped before a snack waves, and the snacks glow once to show where to start.
+  function showSnacks(friend, event) {
     ctx.input(event)
+    nudge(friend)
+    tray.classList.remove('is-inviting')
+    void tray.offsetWidth
+    tray.classList.add('is-inviting')
+  }
+
+  function showFriends(ready) {
+    for (const friend of friends) friend.classList.toggle('is-ready', ready)
+  }
+
+  function feed(friend, event) {
+    if (feeding) return
+    if (!selected) return showSnacks(friend, event)
+    ctx.input(event)
+    showFriends(false)
     const name = friend.textContent
     const duration = preset.snackSpeed === 'slow' ? 2200 : 1350
     feeding = true
@@ -38,6 +56,7 @@ export const game = defineActivity((stage, ctx) => {
     preset = value
     friends[1].hidden = value.snackCharacters === 'one'
     if (!value.snackFoods.includes(selected)) selected = undefined
+    showFriends(Boolean(selected) && !feeding && !friends[1].hidden)
     trayEvents?.abort()
     trayEvents = new AbortController()
     tray.style.setProperty('--food-count', value.snackFoods.length)
@@ -51,7 +70,10 @@ export const game = defineActivity((stage, ctx) => {
         for (const item of tray.children) item.setAttribute('aria-pressed', item === button)
         // With one friend there is nothing to choose, so the snack goes straight to them.
         if (friends[1].hidden) feed(friends[0])
-        else feedback.textContent = 'Choose a friend'
+        else {
+          feedback.textContent = 'Choose a friend'
+          showFriends(true)
+        }
       }, { travel: 32, signal: trayEvents.signal })
     }
   } }
