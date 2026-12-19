@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
-import { join, relative, sep } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join, relative, resolve, sep } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { cp, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import { registerGames } from '../app/packages/core-shell/registry.js'
 
@@ -19,8 +19,9 @@ const entries = await Promise.all(dirs.map(async (id) => {
 }))
 registerGames(entries)
 
-const target = new URL('dist/', root)
-const pending = new URL('dist-build/', root)
+const { version } = JSON.parse(await readFile(new URL('package.json', root), 'utf8'))
+const target = process.env.BUILD_DIR ? pathToFileURL(`${resolve(process.env.BUILD_DIR)}/`) : new URL('dist/', root)
+const pending = new URL(`${target.href.replace(/\/$/, '')}-pending/`)
 await rm(pending, { recursive: true, force: true })
 await mkdir(new URL('app/games/', pending), { recursive: true })
 await Promise.all([
@@ -41,12 +42,15 @@ const files = (await readdir(pending, { recursive: true, withFileTypes: true }))
   .filter((item) => item.isFile() && !item.name.endsWith('.txt'))
   .map((item) => relative(fileURLToPath(pending), join(item.parentPath, item.name)).split(sep).join('/'))
   .sort()
-const hash = createHash('sha256')
+const hash = createHash('sha256').update(version)
 for (const file of files) hash.update(file).update(await readFile(new URL(file, pending)))
+const build = hash.digest('hex').slice(0, 10)
+// version.js is listed for caching but left out of the hash, since it contains the hash.
+await writeFile(new URL('app/version.js', pending), `export const version = ${JSON.stringify(version)}\nexport const build = ${JSON.stringify(build)}\n`)
 const worker = (await readFile(new URL('app/service-worker.js', root), 'utf8'))
-  .replace("'__VERSION__'", JSON.stringify(hash.digest('hex').slice(0, 12)))
-  .replace('__FILES__', JSON.stringify(['./', ...files.map((file) => `./${file}`)]))
+  .replace("'__VERSION__'", JSON.stringify(`${version}-${build}`))
+  .replace('__FILES__', JSON.stringify(['./', ...[...files, 'app/version.js'].sort().map((file) => `./${file}`)]))
 await writeFile(new URL('sw.js', pending), worker)
 await rm(target, { recursive: true, force: true })
 await rename(pending, target)
-console.log(`Built ${enabled.length} games in dist/`)
+console.log(`Built ${enabled.length} games, version ${version} build ${build}, in ${fileURLToPath(target)}`)

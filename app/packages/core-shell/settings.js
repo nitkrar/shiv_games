@@ -53,7 +53,15 @@ function summarize(summaries) {
     </dl><div class="summary-actions"><button class="quiet-button" data-clear>Clear play history</button></div>`
 }
 
-export function settingsDialog({ entries, profile, telemetry, update, exit }) {
+const updateMessages = {
+  current: 'This is the latest version.',
+  offline: 'Can’t reach the server. Try again when online.',
+  unavailable: 'Updates apply when the app is installed from an HTTPS address.',
+  failed: 'The update didn’t download. The current version stays in use.',
+  updating: 'Updating…',
+}
+
+export function settingsDialog({ entries, profile, telemetry, update, exit, about, updates }) {
   const dialog = document.createElement('dialog')
   dialog.className = 'settings-dialog'
   dialog.setAttribute('aria-labelledby', 'settings-title')
@@ -88,6 +96,8 @@ export function settingsDialog({ entries, profile, telemetry, update, exit }) {
       ${entries.filter(({ manifest }) => gameSettings[manifest.id]).map(({ manifest }) => `<details${entries.length === 1 ? ' open' : ''}><summary>${manifest.title}</summary>${gameSettings[manifest.id]?.join('') ?? ''}</details>`).join('')}
     </section>
     <section id="panel-summary" role="tabpanel" aria-labelledby="tab-summary" class="settings-panel" hidden></section>
+    <div class="about-row"><span>Version ${about?.version ?? 'dev'}${about?.build ? ` · build ${about.build}` : ''}</span>
+      <button class="quiet-button" data-check-updates type="button">Check for updates</button><span class="update-status" role="status"></span></div>
     <footer class="dialog-footer">${exit ? `<button class="quiet-button" data-exit>${icon('home')} Return to games</button>` : ''}
       <button class="done-button">Done</button>
     </footer>`
@@ -136,6 +146,15 @@ export function settingsDialog({ entries, profile, telemetry, update, exit }) {
       event.preventDefault()
       activate(tabs[next])
     })
+  })
+  const checkButton = dialog.querySelector('[data-check-updates]')
+  checkButton.addEventListener('click', async () => {
+    const status = dialog.querySelector('.update-status')
+    checkButton.disabled = true
+    status.textContent = 'Checking…'
+    const result = updates ? await updates.checkNow() : 'unavailable'
+    status.textContent = updateMessages[result]
+    if (result !== 'updating') checkButton.disabled = false
   })
   for (const button of dialog.querySelectorAll('.close-dialog, .done-button')) button.addEventListener('click', () => dialog.close())
   dialog.querySelector('[data-exit]')?.addEventListener('click', () => {

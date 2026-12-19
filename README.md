@@ -45,9 +45,26 @@ Serve `dist/` from any static host. The app, artwork, photos, and fonts are serv
 
 ## Home screen and offline play
 
-On an iPad or iPhone, open the app in Safari, tap Share, then **Add to Home Screen**. On Android, use the browser's **Install app** or **Add to Home screen** option. The app then opens full screen with its own icon and no browser address bar.
+The app installs as a full-screen home-screen app on Android and iOS tablets and phones, and works fully offline once installed from an HTTPS address.
 
-When the app is served over HTTPS, the build's service worker (`dist/sw.js`) caches every file on the first visit, so the app works offline after that. The build regenerates the file list and a content hash on every run; a new build replaces the cache the next time the app is opened while online. The service worker is not registered over plain HTTP (for example, a LAN address) or on `localhost` and `127.0.0.1`, so local rebuilds show up on a normal reload.
+- **iPad / iPhone:** open the app in Safari, tap Share, then **Add to Home Screen**.
+- **Android:** open the app in Chrome, then tap **Install app** (or **Add to Home screen**) in the menu.
+
+The installed app opens full screen with its own icon and no address bar.
+
+### Versions and updates
+
+The app version is `version` in `package.json`. Each build also gets a build id: a hash of the version and every built file, so any change to any file produces a new build id. Controls shows both, for example *Version 1.1.0 · build af24e6cba8*.
+
+The build writes `dist/sw.js`, a service worker that lists every file in the build and caches them under a cache named for that version and build. On the first visit over HTTPS it downloads the whole build, so every game, sound, voice clip and photo works offline from then on.
+
+- **Automatic updates:** the app checks the server for a new `sw.js` when it opens, when it comes back to the foreground, and every 30 minutes. A new build downloads in the background into its own cache. The download bypasses the browser's HTTP cache, so stale copies can't be saved. If any file fails to download, the update is dropped and the current build stays in use. A finished download switches over only when the home screen is showing with Controls closed, never during a game; the page then reloads once and old caches are deleted.
+- **Check for updates:** the button in Controls checks now and, if a new build downloads, switches to it right away.
+- **Reset:** opening the app address with `?reset-cache` (for example `https://example.com/?reset-cache`) removes the service worker and every cached file, then reloads from the server. Use it if an installed copy ever seems stuck.
+
+Update checks fetch `sw.js` with `updateViaCache: 'none'`, so hosts need no special cache headers. The preview server sends `Cache-Control: no-cache` for every file.
+
+The service worker is not registered over plain HTTP (for example, a LAN address) or on `localhost` and `127.0.0.1`, so local rebuilds show up on a normal reload.
 
 The layout needs iOS or iPadOS 16 or newer, or a similarly recent Chrome, Edge, Firefox or Samsung Internet. On iPhones, the ring/silent switch can mute the app's sounds in Safari.
 

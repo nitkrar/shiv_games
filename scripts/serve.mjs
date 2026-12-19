@@ -16,6 +16,7 @@ createServer(async (req, res) => {
     if (!file.startsWith(root.endsWith(sep) ? root : root + sep) || !(await stat(file)).isFile()) throw new Error()
     res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream')
     res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Cache-Control', 'no-cache')
     if (req.method === 'HEAD') return res.end()
     createReadStream(file).on('error', () => res.destroy()).pipe(res)
   } catch {

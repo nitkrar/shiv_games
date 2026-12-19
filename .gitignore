@@ -3,5 +3,5 @@ dist/
 test-results/
 playwright-report/
 .DS_Store
-dist-build/
+dist-pending/
 __pycache__/

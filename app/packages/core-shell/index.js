@@ -10,8 +10,10 @@ import { registerGames } from './registry.js'
 const launchDwell = { dwell_300ms: 300, dwell_600ms: 600, dwell_1000ms: 1000 }
 
 export class HubShell {
-  constructor(root, entries) {
+  constructor(root, entries, { about, updates } = {}) {
     this.root = root
+    this.about = about
+    this.updates = updates
     this.entries = registerGames(entries).sort((a, b) => a.manifest.hubSlot.index - b.manifest.hubSlot.index)
     this.profile = new ProfileStore()
     configureInput(this.profile.value)
@@ -49,6 +51,7 @@ export class HubShell {
     this.current.game.unmount()
     this.current = undefined
     this.render()
+    this.updates?.idle()
     const tile = this.root.querySelector(`[data-game="${returning}"]`)
     const focusTarget = tile ?? this.root.querySelector('.controls-button')
     focusTarget.focus()
@@ -144,6 +147,10 @@ export class HubShell {
     }
   }
 
+  isIdle() {
+    return !this.current && !this.dialog
+  }
+
   updateProfile(change) {
     const next = this.profile.update(change)
     configureInput(next)
@@ -166,6 +173,8 @@ export class HubShell {
       telemetry: this.telemetry,
       update: (change) => this.updateProfile(change),
       exit: this.current ? () => this.exit() : undefined,
+      about: this.about,
+      updates: this.updates,
     })
     this.root.append(dialog)
     this.dialog = dialog
@@ -179,6 +188,7 @@ export class HubShell {
       } else {
         this.render()
         this.root.querySelector('.controls-button').focus()
+        this.updates?.idle()
       }
     }, { once: true })
     dialog.showModal()

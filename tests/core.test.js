@@ -152,3 +152,111 @@ test('every spoken line has a bundled Playful clip', async () => {
     await access(new URL(clip))
   }
 })
+
+test('build lists every built file for offline caching under a content-derived version', async (t) => {
+  const { execFile } = await import('node:child_process')
+  const { mkdtemp, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { ENABLED_GAMES, ...env } = process.env
+  const script = new URL('../scripts/build.mjs', import.meta.url).pathname
+  const run = (dir) => new Promise((resolve, reject) => execFile(process.execPath, [script], { env: { ...env, BUILD_DIR: dir } }, (error) => error ? reject(error) : resolve()))
+  const temp = await mkdtemp(join(tmpdir(), 'playroom-build-'))
+  t.after(() => rm(temp, { recursive: true, force: true }))
+  const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+  const read = async (dir) => {
+    const worker = await readFile(join(dir, 'sw.js'), 'utf8')
+    return {
+      cacheVersion: JSON.parse(worker.match(/const VERSION = (.+)/)[1]),
+      files: JSON.parse(worker.match(/const FILES = (.+)/)[1]),
+      versionModule: await readFile(join(dir, 'app/version.js'), 'utf8'),
+    }
+  }
+  await run(join(temp, 'a'))
+  await run(join(temp, 'b'))
+  const first = await read(join(temp, 'a'))
+  const second = await read(join(temp, 'b'))
+  const build = first.versionModule.match(/build = "(.+)"/)[1]
+  assert.equal(first.cacheVersion, `${version}-${build}`)
+  assert.match(first.versionModule, new RegExp(`version = "${version.replaceAll('.', '\\.')}"`))
+  assert.equal(second.cacheVersion, first.cacheVersion)
+  const onDisk = (await readdir(join(temp, 'a'), { recursive: true, withFileTypes: true }))
+    .filter((item) => item.isFile() && !item.name.endsWith('.txt') && item.name !== 'sw.js')
+    .map((item) => './' + join(item.parentPath, item.name).slice(join(temp, 'a').length + 1).split('\\').join('/'))
+  assert.deepEqual([...first.files].filter((file) => file !== './').sort(), onDisk.sort())
+})
+
+function fakeServiceWorker({ controller = null, waiting = null, installing = null, update } = {}) {
+  const container = new EventTarget()
+  const registration = new EventTarget()
+  Object.assign(registration, { waiting, installing, update: update ?? (async () => {}) })
+  Object.assign(container, { controller, register: async () => registration })
+  return { container, registration }
+}
+
+function fakeWorker(state) {
+  const worker = new EventTarget()
+  worker.state = state
+  worker.messages = []
+  worker.postMessage = (message) => worker.messages.push(message)
+  worker.become = (next) => { worker.state = next; worker.dispatchEvent(new Event('statechange')) }
+  return worker
+}
+
+test('a downloaded build waits for an idle moment, then reloads once', async () => {
+  const { AppUpdates } = await import('../app/packages/core-shell/updates.js')
+  const waiting = fakeWorker('installed')
+  const { container } = fakeServiceWorker({ controller: {}, waiting })
+  let idle = false
+  let reloads = 0
+  const updates = new AppUpdates({ isIdle: () => idle, serviceWorker: container, reload: () => reloads++ })
+  await updates.start()
+  assert.deepEqual(waiting.messages, [], 'never switches builds mid-game')
+  idle = true
+  updates.idle()
+  assert.deepEqual(waiting.messages, ['activate'])
+  container.dispatchEvent(new Event('controllerchange'))
+  container.dispatchEvent(new Event('controllerchange'))
+  assert.equal(reloads, 1)
+})
+
+test('the first install does not reload the page', async () => {
+  const { AppUpdates } = await import('../app/packages/core-shell/updates.js')
+  const installing = fakeWorker('installing')
+  const { container, registration } = fakeServiceWorker({ installing })
+  let reloads = 0
+  const updates = new AppUpdates({ isIdle: () => true, serviceWorker: container, reload: () => reloads++ })
+  await updates.start()
+  registration.waiting = null
+  installing.become('activated')
+  container.controller = installing
+  container.dispatchEvent(new Event('controllerchange'))
+  assert.equal(reloads, 0)
+  assert.deepEqual(installing.messages, [])
+})
+
+test('checking for updates reports offline, current, or applies a new build', async () => {
+  const { AppUpdates } = await import('../app/packages/core-shell/updates.js')
+  const offline = fakeServiceWorker({ controller: {}, update: async () => { throw new Error('offline') } })
+  const a = new AppUpdates({ isIdle: () => false, serviceWorker: offline.container, reload() {} })
+  await a.start()
+  assert.equal(await a.checkNow(), 'offline')
+
+  const current = fakeServiceWorker({ controller: {} })
+  const b = new AppUpdates({ isIdle: () => false, serviceWorker: current.container, reload() {} })
+  await b.start()
+  assert.equal(await b.checkNow(), 'current')
+
+  const next = fakeWorker('installing')
+  const fresh = fakeServiceWorker({ controller: {} })
+  fresh.registration.update = async () => { fresh.registration.installing = next }
+  const c = new AppUpdates({ isIdle: () => false, serviceWorker: fresh.container, reload() {} })
+  await c.start()
+  const result = c.checkNow()
+  await new Promise((resolve) => setTimeout(resolve))
+  fresh.registration.installing = null
+  fresh.registration.waiting = next
+  next.become('installed')
+  assert.equal(await result, 'updating')
+  assert.deepEqual(next.messages, ['activate'])
+})

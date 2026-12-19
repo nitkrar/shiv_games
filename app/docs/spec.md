@@ -8,7 +8,7 @@ Calm, predictable digital play for 24–36-month-old children.
 - **Spatial consistency:** Fixed layouts and screen coordinates across sessions.
 - **Forgiving input:** Targets accept presses up to 25% of their size beyond their visible edges. A press always goes to the target it touches, or else to the nearest target in reach. Resting palms and edge contact are ignored unless whole-hand presses are allowed.
 - **Exit without shame:** If interaction stops, dim gently into a breathing idle state rather than flashing prompts.
-- **Installable and offline:** The app installs to the home screen and opens full screen. Over HTTPS, a service worker caches the whole build for offline play.
+- **Installable and offline:** The app installs to the home screen on Android and iOS and opens full screen. Over HTTPS, a service worker caches the whole build for offline play. A new build downloads in the background and takes over only at the hub, never mid-game.
 - **Device edges:** Content stays clear of notches and home indicators. Long-press menus on images are suppressed, and hover styles apply only to devices that hover.
 - **Local-first play summaries:** Track *time on task*, *most-used input zone*, and *preferred sensory preset* so parents can spot triggers. No streaks, leaderboards, accounts, or cloud sync.
 
